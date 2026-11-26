@@ -76,6 +76,10 @@
 			width: var(--item-width);
 			height: var(--gap-size);
 		}
+
+		&:hover {
+			width: var(--item-width-active);
+		}
 	}
 
 	&__item--active &__dot {
