@@ -20,7 +20,13 @@ const ZOOM_FROM: Record<string, number> = {
 	village: 9,
 };
 
-const POINT_GROUP_NAMES = ['capital', 'prefecture', 'city', 'town', 'village'] as const;
+const POINT_GROUP_NAMES = [
+	'capital',
+	'prefecture',
+	'city',
+	'town',
+	'village',
+] as const;
 
 interface Props {
 	// группы маркеров, уже загруженные Map.tsx из GET /maps/groups
