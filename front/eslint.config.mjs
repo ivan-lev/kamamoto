@@ -1,12 +1,9 @@
 import antfu from '@antfu/eslint-config';
-import stylistic from '@stylistic/eslint-plugin';
 import reactHooks from 'eslint-plugin-react-hooks';
 
+// правила '@stylistic/…' резолвятся из @stylistic/eslint-plugin сами:
+// ручная регистрация плагина конфликтует со встроенным 'style' в antfu 10
 export default antfu({
-	plugins: {
-		'@stylistic': stylistic,
-	},
-
 	rules: {
 		'eslint-comments/no-unlimited-disable': 'off',
 		'no-underscore-dangle': [
