@@ -15,13 +15,18 @@ export default function Dictionary() {
 	const [showPreloader, setShowPreloader] = useState<boolean>(true);
 	const [showModal, setShowModal] = useState<boolean>(false);
 	const [query, setQuery] = useState<string>('');
+	const [onlyWithoutImage, setOnlyWithoutImage] = useState<boolean>(false);
 	const terms = useSelector((state: RootState) => state.dictionary.terms);
 
 	const normalizedQuery = query.trim().toLowerCase();
-	const termsFiltered = normalizedQuery === ''
-		? terms
-		: terms.filter((term) => {
-			// бэк отдаёт термины через lean(), дефолты схемы не подставляются — у старых записей поля может не быть
+	// фильтры складываются: термин должен совпадать и с чекбоксом, и с поиском
+	const termsFiltered = terms
+		// image в схеме необязательный, а бэк отдаёт термины через lean() — дефолты не подставляются
+		.filter(term => !onlyWithoutImage || !term.image)
+		.filter((term) => {
+			if (normalizedQuery === '')
+				return true;
+
 			return [
 				term.title,
 				term.letter,
@@ -75,7 +80,19 @@ export default function Dictionary() {
 							query={ query }
 							searchPlaceholder="поиск: название, id, ромадзи, кандзи"
 							onQueryChange={ setQuery }
-						/>
+						>
+							<label className="filters__checkbox">
+								<span className={ `checkbox-label ${onlyWithoutImage ? 'checkbox-label--checked' : ''}` }>
+									<input
+										className="checkbox-input"
+										type="checkbox"
+										checked={ onlyWithoutImage }
+										onChange={ e => setOnlyWithoutImage(e.target.checked) }
+									/>
+								</span>
+								Без изображения
+							</label>
+						</Filters>
 
 						<div className="table">
 							<div className="table__row">
