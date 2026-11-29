@@ -12,8 +12,8 @@
 	&__preview {
 		flex-shrink: 0;
 
+		aspect-ratio: 3 / 2;
 		width: 160px;
-		height: 120px;
 		border: 1px solid var(--border-color);
 		border-radius: var(--border-radius-s);
 
