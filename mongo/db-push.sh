@@ -10,7 +10,6 @@ set -euo pipefail
 
 : "${DEPLOY_HOST:?}" "${DEPLOY_PORT:?}" "${DEPLOY_USER:?}" "${DEPLOY_PATH:?}"
 : "${DB_NAME:?}" "${DB_HOST:?}" "${DB_PORT:?}" "${DB_USER:?}" "${DB_PASS:?}"
-: "${MONGO_INITDB_ROOT_USERNAME:?}" "${MONGO_INITDB_ROOT_PASSWORD:?}"
 
 REMOTE="$DEPLOY_USER@$DEPLOY_HOST"
 STAMP=$(date +%Y%m%d-%H%M%S)
@@ -24,6 +23,9 @@ mongodump --host "$DB_HOST" --port "$DB_PORT" --db "$DB_NAME" -u "$DB_USER" -p "
 	| ssh -p "$DEPLOY_PORT" "$REMOTE" "cd '$DEPLOY_PATH' && DB_NAME='$DB_NAME' bash mongo/restore.sh"
 
 echo "==> Rebuilding search indexes on the VPS..."
-ssh -p "$DEPLOY_PORT" "$REMOTE" "cd '$DEPLOY_PATH' && MONGO_INITDB_ROOT_USERNAME='$MONGO_INITDB_ROOT_USERNAME' MONGO_INITDB_ROOT_PASSWORD='$MONGO_INITDB_ROOT_PASSWORD' bash mongo/search/indexes/rebuild.sh"
+# креды rebuild.sh берёт из env самого контейнера mongo (как dump.sh/restore.sh),
+# поэтому через ssh они не передаются: пароль не должен светиться в argv
+# и не должен зависеть от того, как он записан в локальном .env
+ssh -p "$DEPLOY_PORT" "$REMOTE" "cd '$DEPLOY_PATH' && bash mongo/search/indexes/rebuild.sh '$DB_NAME'"
 
 echo "==> Done."

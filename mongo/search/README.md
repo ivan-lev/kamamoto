@@ -88,7 +88,7 @@ mongosh ... ./test-queries.js
 3. Добавить сервис `mongot`: сеть `app-net`, без публикации портов, volume `mongot_data`, политика `x-logging`, `depends_on: mongo`.
 4. Однократно: `docker exec mongo mongosh ... --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"mongo:27017"}]})'`.
 5. Создать `mongotUser` (searchCoordinator) и `mongot-password` (600).
-6. Применить индексы `apply-indexes.js` к прод-БД.
+6. Применить индексы: `bash mongo/search/indexes/rebuild.sh` из корня проекта на VPS — креды берёт из env контейнера mongo (как dump.sh/restore.sh) и ждёт статуса READY.
 7. Рестарт `back`; проверка `curl 'https://kamamoto.ru/api/search?q=Tokoname'`.
 
 Откат: убрать `--replSet`/setParameter из command и удалить сервис mongot; данные MongoDB не затрагиваются.
