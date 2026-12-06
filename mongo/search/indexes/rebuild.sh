@@ -41,7 +41,7 @@ for i in $(seq 1 60); do
 	statuses=$(mongosh_in_container --eval '
 		(() => {
 			const out = [];
-			for (const coll of ["styles", "potters", "terms"]) {
+			for (const coll of ["styles", "potters", "meibutsus", "terms"]) {
 				let status = "MISSING";
 				for (const index of db.getCollection(coll).getSearchIndexes()) {
 					status = index.status || "PENDING";

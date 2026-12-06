@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const collections = {
   styles: 'articles_search',
   potters: 'potters_search',
+  meibutsus: 'meibutsu_search',
   terms: 'terms_search',
 };
 

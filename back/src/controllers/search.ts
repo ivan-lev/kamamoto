@@ -1,13 +1,14 @@
 import type { NextFunction, Request, Response } from 'express';
 import { mongo } from 'mongoose';
 import { SearchUnavailableError } from '../errors/search-unavailable-error';
+import Meibutsu from '../models/meibutsu';
 import Potter from '../models/potter';
 import CeramicStyleModel from '../models/style';
 import Term from '../models/term';
 import { ERROR_MESSAGES } from '../variables/messages';
 import { PATHS } from '../variables/paths';
 
-const { CERAMIC_STYLES, DICTIONARY, LNT_POTTERS, STATIC_URL, POTTERS } = PATHS;
+const { CERAMIC_STYLES, DICTIONARY, LNT_POTTERS, MEIBUTSU, STATIC_URL, POTTERS } = PATHS;
 
 const SNIPPET_LENGTH = 200;
 
@@ -148,6 +149,49 @@ async function searchPotters(query: string, limit: number): Promise<SearchItem[]
 	});
 }
 
+async function searchMeibutsu(query: string, limit: number): Promise<SearchItem[]> {
+	const pipeline = [
+		{
+			$search: {
+				index: 'meibutsu_search',
+				compound: { should: buildClauses([
+					{ path: 'name', boost: 10 },
+					{ path: 'name.ru', boost: 10 },
+					{ path: 'name.ja', boost: 10 },
+					{ path: 'japaneseName', boost: 8 },
+					{ path: 'id', boost: 6 },
+					{ path: 'info', boost: 4 },
+					{ path: 'info.ru', boost: 4 },
+					{ path: 'info.ja', boost: 4 },
+					{ path: 'article.content', boost: 2 },
+					{ path: 'article.content.ru', boost: 2 },
+					{ path: 'article.content.ja', boost: 2 },
+				], query) },
+			},
+		},
+		{ $match: { showArticle: true } },
+		{ $limit: limit },
+		{ $project: { _id: 0, name: 1, id: 1, info: 1, photo: 1, score: { $meta: 'searchScore' } } },
+	];
+
+	const results = await Meibutsu.aggregate(pipeline);
+
+	return results.map((item) => {
+		const photo = item.photo
+			? `${STATIC_URL}/${MEIBUTSU}/${item.id}/${item.photo}`
+			: '';
+
+		return {
+			title: item.name,
+			link: `/${MEIBUTSU}/${item.id}`,
+			snippet: truncate(toPlainText(item.info || ''), SNIPPET_LENGTH),
+			thumbnail: photo,
+			type: 'article' as const,
+			score: item.score,
+		};
+	});
+}
+
 async function searchTerms(query: string, limit: number): Promise<SearchItem[]> {
 	const pipeline = [
 		{
@@ -193,13 +237,14 @@ async function search(req: Request, res: Response, next: NextFunction) {
 	const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 50);
 
 	try {
-		const [styles, potters, terms] = await Promise.all([
+		const [styles, potters, meibutsu, terms] = await Promise.all([
 			searchStyles(query, limit),
 			searchPotters(query, limit),
+			searchMeibutsu(query, limit),
 			searchTerms(query, limit),
 		]);
 
-		const items = [...styles, ...potters, ...terms]
+		const items = [...styles, ...potters, ...meibutsu, ...terms]
 			.sort((a, b) => b.score - a.score)
 			.slice(0, limit)
 			.map(({ title, link, snippet, thumbnail, type }) => ({ title, link, snippet, thumbnail, type }));
