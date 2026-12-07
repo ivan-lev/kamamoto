@@ -48,7 +48,9 @@ function truncate(text: string, maxLength: number) {
 	// режем по пробелу, а если его нет поблизости (японский текст) — жёстко по длине
 	const limit = maxLength - 1;
 	const lastSpace = text.lastIndexOf(' ', limit);
-	const cutAt = lastSpace > limit / 2 ? lastSpace : limit;
+	const cutAt = lastSpace > limit / 2
+		? lastSpace
+		: limit;
 
 	return `${text.slice(0, cutAt).trimEnd()}…`;
 }
@@ -101,7 +103,10 @@ function upperFirst(text: string) {
 // Видимость записей — как в API, которое вызывает фронт: скрытое там не должно светиться в мета-тегах
 
 async function getExhibitMeta(id: string): Promise<PageMeta | undefined> {
-	const exhibit = await Exhibit.findOne({ id: Number(id), isActive: true }, '-_id id name description').lean();
+	const exhibit = await Exhibit.findOne({
+		id: Number(id),
+		isActive: true,
+	}, '-_id id name description').lean();
 	if (!exhibit)
 		return undefined;
 
@@ -129,7 +134,10 @@ async function getCategoryMeta(name: string): Promise<PageMeta | undefined> {
 }
 
 async function getExhibitionMeta(id: string): Promise<PageMeta | undefined> {
-	const exhibition = await Exhibition.findOne({ id: Number(id), isActive: true }, '-_id id name description').lean();
+	const exhibition = await Exhibition.findOne({
+		id: Number(id),
+		isActive: true,
+	}, '-_id id name description').lean();
 	if (!exhibition)
 		return undefined;
 

@@ -38,13 +38,20 @@ async function buildSitemap() {
 		Meibutsu.find({ showArticle: true }, '-_id id').lean(),
 	]);
 
-	const categoryNames = new Map(categories.map(category => [String(category._id), category.name]));
+	const categoryNames = new Map(categories.map(category => [
+		String(category._id),
+		category.name,
+	]));
 
-	const staticPaths = Object.keys(STATIC_PAGES).map(key => (LISTING_PAGES.has(key) ? `/${key}/` : `/${key}`));
+	const staticPaths = Object.keys(STATIC_PAGES).map(key => (LISTING_PAGES.has(key)
+		? `/${key}/`
+		: `/${key}`));
 	const exhibitPaths = exhibits.flatMap((exhibit) => {
 		// лот без существующей категории открыть по ссылке нельзя
 		const categoryName = categoryNames.get(String(exhibit.category));
-		return categoryName ? [`/collection/${categoryName}/${exhibit.id}`] : [];
+		return categoryName
+			? [`/collection/${categoryName}/${exhibit.id}`]
+			: [];
 	});
 
 	const paths = [

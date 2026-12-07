@@ -19,7 +19,13 @@ async function getCategories(req: Request, res: Response, next: NextFunction): P
 		const result = categories.map((cat: CategoryType) => {
 			const { name, title } = cat;
 			const thumbnailPath = `${STATIC_URL}/${CATEGORIES}/${cat.thumbnail}`;
-			return { name, title, thumbnail: isAdmin === 'true' ? cat.thumbnail : thumbnailPath };
+			return {
+				name,
+				title,
+				thumbnail: isAdmin === 'true'
+					? cat.thumbnail
+					: thumbnailPath,
+			};
 		});
 		res.send(result);
 	}
@@ -42,7 +48,11 @@ async function getExhibitsByCategory(req: Request, res: Response, next: NextFunc
 		const exhibits: ExhibitType[] = await Exhibit.find({ category: category._id, isActive: true });
 		const result = exhibits.map((exhibit) => {
 			const thumbnailPath = `${STATIC_URL}/${EXHIBITS}/${exhibit.id}/${exhibit.thumbnail}`;
-			return { link: exhibit.id.toString(), title: exhibit.name, thumbnail: thumbnailPath };
+			return {
+				link: exhibit.id.toString(),
+				title: exhibit.name,
+				thumbnail: thumbnailPath,
+			};
 		});
 		res.send(result);
 	}

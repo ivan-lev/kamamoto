@@ -25,7 +25,10 @@ async function getMarkerGroups(req: Request, res: Response, next: NextFunction) 
 				group.markers.push(markerData);
 			}
 			else {
-				groups.push({ groupName, markers: [markerData] });
+				groups.push({
+					groupName,
+					markers: [markerData],
+				});
 			}
 
 			return groups;

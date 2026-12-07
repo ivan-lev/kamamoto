@@ -9,8 +9,18 @@ export default antfu({
 
 	rules: {
 		'eslint-comments/no-unlimited-disable': 'off',
-		'no-underscore-dangle': ['error', { allow: ['_id'] }],
-		'regexp/no-obscure-range': ['error', { allowed: ['alphanumeric', 'а-я'] }],
+		'no-underscore-dangle': [
+			'error',
+			{
+				allow: ['_id'],
+			},
+		],
+		'regexp/no-obscure-range': [
+			'error',
+			{
+				allowed: ['alphanumeric', 'а-я'],
+			},
+		],
 		// any отключает проверку типов: опечатка в поле молча даёт undefined. Нужен «любой» тип — unknown + проверка
 		'ts/no-explicit-any': 'error',
 		'n/prefer-global/process': ['error', 'always'],

@@ -41,7 +41,9 @@ function truncate(text: string, maxLength: number) {
 
 	const limit = maxLength - 1;
 	const lastSpace = text.lastIndexOf(' ', limit);
-	const cutAt = lastSpace > limit / 2 ? lastSpace : limit;
+	const cutAt = lastSpace > limit / 2
+		? lastSpace
+		: limit;
 
 	return `${text.slice(0, cutAt).trimEnd()}…`;
 }
@@ -53,13 +55,17 @@ function truncate(text: string, maxLength: number) {
 const CJK_REGEX = /[\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/;
 
 function buildClauses(fields: Array<{ path: string; boost: number }>, query: string) {
-	const operator = CJK_REGEX.test(query) ? 'phrase' : 'text';
+	const operator = CJK_REGEX.test(query)
+		? 'phrase'
+		: 'text';
 
 	return fields.map(({ path, boost }) => ({
 		[operator]: {
 			query,
 			path,
-			score: { boost: { value: boost } },
+			score: {
+				boost: { value: boost },
+			},
 		},
 	}));
 }
@@ -69,23 +75,36 @@ async function searchStyles(query: string, limit: number): Promise<SearchItem[]>
 		{
 			$search: {
 				index: 'articles_search',
-				compound: { should: buildClauses([
-					{ path: 'title', boost: 10 },
-					{ path: 'title.ru', boost: 10 },
-					{ path: 'title.ja', boost: 10 },
-					{ path: 'name', boost: 8 },
-					{ path: 'description', boost: 5 },
-					{ path: 'description.ru', boost: 5 },
-					{ path: 'description.ja', boost: 5 },
-					{ path: 'article.content', boost: 2 },
-					{ path: 'article.content.ru', boost: 2 },
-					{ path: 'article.content.ja', boost: 2 },
-				], query) },
+				compound: {
+					should: buildClauses([
+						{ path: 'title', boost: 10 },
+						{ path: 'title.ru', boost: 10 },
+						{ path: 'title.ja', boost: 10 },
+						{ path: 'name', boost: 8 },
+						{ path: 'description', boost: 5 },
+						{ path: 'description.ru', boost: 5 },
+						{ path: 'description.ja', boost: 5 },
+						{ path: 'article.content', boost: 2 },
+						{ path: 'article.content.ru', boost: 2 },
+						{ path: 'article.content.ja', boost: 2 },
+					], query),
+				},
 			},
 		},
-		{ $match: { showArticle: true } },
+		{
+			$match: { showArticle: true },
+		},
 		{ $limit: limit },
-		{ $project: { _id: 0, title: 1, name: 1, description: 1, thumbnail: 1, score: { $meta: 'searchScore' } } },
+		{
+			$project: {
+				_id: 0,
+				title: 1,
+				name: 1,
+				description: 1,
+				thumbnail: 1,
+				score: { $meta: 'searchScore' },
+			},
+		},
 	];
 
 	const results = await CeramicStyleModel.aggregate(pipeline);
@@ -111,24 +130,37 @@ async function searchPotters(query: string, limit: number): Promise<SearchItem[]
 		{
 			$search: {
 				index: 'potters_search',
-				compound: { should: buildClauses([
-					{ path: 'name', boost: 10 },
-					{ path: 'name.ru', boost: 10 },
-					{ path: 'name.ja', boost: 10 },
-					{ path: 'japaneseName', boost: 8 },
-					{ path: 'id', boost: 6 },
-					{ path: 'info', boost: 4 },
-					{ path: 'info.ru', boost: 4 },
-					{ path: 'info.ja', boost: 4 },
-					{ path: 'article.content', boost: 2 },
-					{ path: 'article.content.ru', boost: 2 },
-					{ path: 'article.content.ja', boost: 2 },
-				], query) },
+				compound: {
+					should: buildClauses([
+						{ path: 'name', boost: 10 },
+						{ path: 'name.ru', boost: 10 },
+						{ path: 'name.ja', boost: 10 },
+						{ path: 'japaneseName', boost: 8 },
+						{ path: 'id', boost: 6 },
+						{ path: 'info', boost: 4 },
+						{ path: 'info.ru', boost: 4 },
+						{ path: 'info.ja', boost: 4 },
+						{ path: 'article.content', boost: 2 },
+						{ path: 'article.content.ru', boost: 2 },
+						{ path: 'article.content.ja', boost: 2 },
+					], query),
+				},
 			},
 		},
-		{ $match: { showArticle: true, isLNT: true } },
+		{
+			$match: { showArticle: true, isLNT: true },
+		},
 		{ $limit: limit },
-		{ $project: { _id: 0, name: 1, id: 1, info: 1, photo: 1, score: { $meta: 'searchScore' } } },
+		{
+			$project: {
+				_id: 0,
+				name: 1,
+				id: 1,
+				info: 1,
+				photo: 1,
+				score: { $meta: 'searchScore' },
+			},
+		},
 	];
 
 	const results = await Potter.aggregate(pipeline);
@@ -154,24 +186,37 @@ async function searchMeibutsu(query: string, limit: number): Promise<SearchItem[
 		{
 			$search: {
 				index: 'meibutsu_search',
-				compound: { should: buildClauses([
-					{ path: 'name', boost: 10 },
-					{ path: 'name.ru', boost: 10 },
-					{ path: 'name.ja', boost: 10 },
-					{ path: 'japaneseName', boost: 8 },
-					{ path: 'id', boost: 6 },
-					{ path: 'info', boost: 4 },
-					{ path: 'info.ru', boost: 4 },
-					{ path: 'info.ja', boost: 4 },
-					{ path: 'article.content', boost: 2 },
-					{ path: 'article.content.ru', boost: 2 },
-					{ path: 'article.content.ja', boost: 2 },
-				], query) },
+				compound: {
+					should: buildClauses([
+						{ path: 'name', boost: 10 },
+						{ path: 'name.ru', boost: 10 },
+						{ path: 'name.ja', boost: 10 },
+						{ path: 'japaneseName', boost: 8 },
+						{ path: 'id', boost: 6 },
+						{ path: 'info', boost: 4 },
+						{ path: 'info.ru', boost: 4 },
+						{ path: 'info.ja', boost: 4 },
+						{ path: 'article.content', boost: 2 },
+						{ path: 'article.content.ru', boost: 2 },
+						{ path: 'article.content.ja', boost: 2 },
+					], query),
+				},
 			},
 		},
-		{ $match: { showArticle: true } },
+		{
+			$match: { showArticle: true },
+		},
 		{ $limit: limit },
-		{ $project: { _id: 0, name: 1, id: 1, info: 1, photo: 1, score: { $meta: 'searchScore' } } },
+		{
+			$project: {
+				_id: 0,
+				name: 1,
+				id: 1,
+				info: 1,
+				photo: 1,
+				score: { $meta: 'searchScore' },
+			},
+		},
 	];
 
 	const results = await Meibutsu.aggregate(pipeline);
@@ -197,21 +242,32 @@ async function searchTerms(query: string, limit: number): Promise<SearchItem[]> 
 		{
 			$search: {
 				index: 'terms_search',
-				compound: { should: buildClauses([
-					{ path: 'title', boost: 10 },
-					{ path: 'title.ru', boost: 10 },
-					{ path: 'title.ja', boost: 10 },
-					{ path: 'kanji', boost: 8 },
-					{ path: 'romaji', boost: 6 },
-					{ path: 'id', boost: 6 },
-					{ path: 'definition', boost: 4 },
-					{ path: 'definition.ru', boost: 4 },
-					{ path: 'definition.ja', boost: 4 },
-				], query) },
+				compound: {
+					should: buildClauses([
+						{ path: 'title', boost: 10 },
+						{ path: 'title.ru', boost: 10 },
+						{ path: 'title.ja', boost: 10 },
+						{ path: 'kanji', boost: 8 },
+						{ path: 'romaji', boost: 6 },
+						{ path: 'id', boost: 6 },
+						{ path: 'definition', boost: 4 },
+						{ path: 'definition.ru', boost: 4 },
+						{ path: 'definition.ja', boost: 4 },
+					], query),
+				},
 			},
 		},
 		{ $limit: limit },
-		{ $project: { _id: 0, title: 1, id: 1, definition: 1, image: 1, score: { $meta: 'searchScore' } } },
+		{
+			$project: {
+				_id: 0,
+				title: 1,
+				id: 1,
+				definition: 1,
+				image: 1,
+				score: { $meta: 'searchScore' },
+			},
+		},
 	];
 
 	const results = await Term.aggregate(pipeline);
@@ -244,10 +300,21 @@ async function search(req: Request, res: Response, next: NextFunction) {
 			searchTerms(query, limit),
 		]);
 
-		const items = [...styles, ...potters, ...meibutsu, ...terms]
+		const items = [
+			...styles,
+			...potters,
+			...meibutsu,
+			...terms,
+		]
 			.sort((a, b) => b.score - a.score)
 			.slice(0, limit)
-			.map(({ title, link, snippet, thumbnail, type }) => ({ title, link, snippet, thumbnail, type }));
+			.map(({ title, link, snippet, thumbnail, type }) => ({
+				title,
+				link,
+				snippet,
+				thumbnail,
+				type,
+			}));
 
 		res.send({ items, query });
 	}

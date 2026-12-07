@@ -105,8 +105,12 @@ function getFreeFilename(req: Request, dir: string, file: Express.Multer.File, f
 	// multer отдаёт имя в latin1, кириллица без перекодировки превращается в мусор
 	const decodedName = Buffer.from(file.originalname, 'latin1').toString('utf8');
 	const extension = MIME_EXTENSIONS[file.mimetype] ?? '';
-	const basename = [...path.basename(decodedName, path.extname(decodedName)).toLowerCase()]
-		.map(char => CYRILLIC.includes(char) ? LATIN[CYRILLIC.indexOf(char)] : char)
+	const basename = [
+		...path.basename(decodedName, path.extname(decodedName)).toLowerCase(),
+	]
+		.map(char => CYRILLIC.includes(char)
+			? LATIN[CYRILLIC.indexOf(char)]
+			: char)
 		.join('')
 		.replace(/[^a-z0-9_-]+/g, '-')
 		.replace(/^-+|-+$/g, '')

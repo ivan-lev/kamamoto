@@ -14,7 +14,9 @@ const errorHandler: ErrorRequestHandler = (err: unknown, req: Request, res: Resp
 
 	res.status(statusCode).send({
 		// текст 500-й ошибки клиенту не показываем: в нём могут быть детали сервера
-		message: statusCode === 500 || !(err instanceof Error) ? ERROR_MESSAGES.DEFAULT_MESSAGE : err.message,
+		message: statusCode === 500 || !(err instanceof Error)
+			? ERROR_MESSAGES.DEFAULT_MESSAGE
+			: err.message,
 	});
 	return next();
 };

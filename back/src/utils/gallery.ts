@@ -24,5 +24,8 @@ export function isValidGalleryKey(target: GalleryTarget, key: string) {
 export function getGalleryFolder(target: GalleryTarget, key: string) {
 	const { folder, subfolder } = GALLERY_TARGETS[target];
 	const relativeFolder = [folder, key, subfolder].filter(Boolean).join('/');
-	return { dir: path.join(STATIC_DIR, relativeFolder), url: `${STATIC_URL}/${relativeFolder}` };
+	return {
+		dir: path.join(STATIC_DIR, relativeFolder),
+		url: `${STATIC_URL}/${relativeFolder}`,
+	};
 }

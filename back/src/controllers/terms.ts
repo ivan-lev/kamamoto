@@ -11,7 +11,12 @@ const { DICTIONARY, STATIC_URL } = PATHS;
 function withImagePath(term: ITerm, isAdmin: boolean) {
 	if (!term.image)
 		return term;
-	return { ...term, image: isAdmin ? term.image : `${STATIC_URL}/${DICTIONARY}/${term.image}` };
+	return {
+		...term,
+		image: isAdmin
+			? term.image
+			: `${STATIC_URL}/${DICTIONARY}/${term.image}`,
+	};
 }
 
 async function getTerms(req: Request, res: Response, next: NextFunction) {
@@ -29,7 +34,9 @@ async function getTerms(req: Request, res: Response, next: NextFunction) {
 			sections.set(term.letter, sectionTerms);
 		});
 
-		const result = [...sections.entries()]
+		const result = [
+			...sections.entries(),
+		]
 			.sort(([letterA], [letterB]) => letterA.localeCompare(letterB, 'ru'))
 			.map(([letter, sectionTerms]) => ({ letter, terms: sectionTerms }));
 

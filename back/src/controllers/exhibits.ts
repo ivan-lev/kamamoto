@@ -47,7 +47,9 @@ async function findExhibitById(req: Request, res: Response, next: NextFunction) 
 		}
 
 		const complectations = await Complectation.find(
-			{ name: { $in: exhibit.complectation } },
+			{
+				name: { $in: exhibit.complectation },
+			},
 			'-_id name title',
 		);
 
@@ -86,9 +88,15 @@ async function createExhibit(req: Request, res: Response, next: NextFunction) {
 	const exhibit: ExhibitType = req.body;
 
 	try {
-		const category = await Category.findOne({ name: String(exhibit.category) });
-		const style = await Style.findOne({ name: String(exhibit.style) });
-		const potter = await Potter.findOne({ id: String(exhibit.potter) });
+		const category = await Category.findOne({
+			name: String(exhibit.category),
+		});
+		const style = await Style.findOne({
+			name: String(exhibit.style),
+		});
+		const potter = await Potter.findOne({
+			id: String(exhibit.potter),
+		});
 
 		const createdExhibit = await Exhibit.create({
 			...exhibit,
@@ -125,13 +133,24 @@ async function updateExhibit(req: Request, res: Response, next: NextFunction) {
 	const exhibit: ExhibitType = req.body;
 
 	try {
-		const category = await Category.findOne({ name: String(exhibit.category) });
-		const style = await Style.findOne({ name: String(exhibit.style) });
-		const potter = await Potter.findOne({ id: String(exhibit.potter) });
+		const category = await Category.findOne({
+			name: String(exhibit.category),
+		});
+		const style = await Style.findOne({
+			name: String(exhibit.style),
+		});
+		const potter = await Potter.findOne({
+			id: String(exhibit.potter),
+		});
 
 		const result = await Exhibit.findOneAndUpdate(
 			{ id },
-			{ ...exhibit, category: category?._id, style: style?._id, potter: potter?._id },
+			{
+				...exhibit,
+				category: category?._id,
+				style: style?._id,
+				potter: potter?._id,
+			},
 			{ returnDocument: 'after', runValidators: true },
 		).select({ _id: 0 }).orFail().populate([
 			{ path: 'category', select: 'name title -_id' },

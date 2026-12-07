@@ -13,7 +13,11 @@ const { MEIBUTSU, STATIC_URL } = PATHS;
 async function getMeibutsuList(req: Request, res: Response, next: NextFunction) {
 	try {
 		const items = await Meibutsu.find({}).select({ _id: 0 }).lean<IMeibutsu[]>();
-		items.sort((a, b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
+		items.sort((a, b) => (a.name > b.name)
+			? 1
+			: ((b.name > a.name)
+					? -1
+					: 0));
 		res.send(items);
 	}
 
@@ -30,7 +34,11 @@ async function getMeibutsuArticlesList(req: Request, res: Response, next: NextFu
 				item.photo = `${STATIC_URL}/${MEIBUTSU}/${item.id}/${item.photo}`;
 		});
 
-		res.send(items.sort((a, b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0)));
+		res.send(items.sort((a, b) => (a.name > b.name)
+			? 1
+			: ((b.name > a.name)
+					? -1
+					: 0)));
 	}
 
 	catch (error) { return handleMongooseError(error, next, ERROR_MESSAGES.MEIBUTSU); }

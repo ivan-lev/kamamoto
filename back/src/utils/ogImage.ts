@@ -20,7 +20,10 @@ export function isOgTarget(target: string): target is OgTarget {
 
 export function getOgFolder(target: OgTarget, key: string) {
 	const folder = `${OG_TARGETS[target]}/${key}`;
-	return { dir: path.join(STATIC_DIR, folder), url: `${STATIC_URL}/${folder}` };
+	return {
+		dir: path.join(STATIC_DIR, folder),
+		url: `${STATIC_URL}/${folder}`,
+	};
 }
 
 // Первая найденная og-картинка в папке, вместе с версией для адреса.
@@ -31,7 +34,10 @@ export async function findOgFile(dir: string) {
 		const filePath = path.join(dir, filename);
 		try {
 			const { mtimeMs } = await fs.stat(filePath);
-			return { filename, version: Math.round(mtimeMs) };
+			return {
+				filename,
+				version: Math.round(mtimeMs),
+			};
 		}
 		catch (error) {
 			if ((error as NodeJS.ErrnoException).code !== 'ENOENT')

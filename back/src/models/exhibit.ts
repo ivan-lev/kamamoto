@@ -99,7 +99,9 @@ const exhibitSchema = new Schema<Exhibit>(
 		volume: { type: Number },
 		weightOfSet: { type: Number },
 
-		complectation: { type: [String] },
+		complectation: {
+			type: [String],
+		},
 		preservation: { type: String },
 		season: { type: String },
 

@@ -23,8 +23,17 @@ async function getExhibitions(req: AuthRequest, res: Response, next: NextFunctio
 			const { id, year, dates, city, place, name, isActive, photos, poster } = exhibition;
 
 			// неактивная выставка остаётся в списке карточкой без ссылки — отдаём только поля карточки
-			if (!isActive)
-				return { id, year, dates, city, place, name, isActive };
+			if (!isActive) {
+				return {
+					id,
+					year,
+					dates,
+					city,
+					place,
+					name,
+					isActive,
+				};
+			}
 
 			const pathToExhibitionFolder = `${STATIC_URL}/${EXHIBITIONS}/${id}`;
 

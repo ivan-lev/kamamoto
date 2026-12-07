@@ -11,7 +11,11 @@ const { LNT_POTTERS, POTTERS, STATIC_URL } = PATHS;
 async function getPotters(req: Request, res: Response, next: NextFunction) {
 	try {
 		const potters = await Potter.find({}).select({ _id: 0 }).lean<IPotter[]>();
-		potters.sort((a, b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
+		potters.sort((a, b) => (a.name > b.name)
+			? 1
+			: ((b.name > a.name)
+					? -1
+					: 0));
 		res.send(potters);
 	}
 
@@ -20,8 +24,17 @@ async function getPotters(req: Request, res: Response, next: NextFunction) {
 
 async function getLNTPotters(req: Request, res: Response, next: NextFunction) {
 	try {
-		const potters = (await Potter.find({ showArticle: true }).select({ _id: 0, japaneseName: 0, lifeDates: 0, info: 0 }).lean<IPotter[]>()).filter(potter => potter.isLNT === true);
-		potters.sort((a, b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0));
+		const potters = (await Potter.find({ showArticle: true }).select({
+			_id: 0,
+			japaneseName: 0,
+			lifeDates: 0,
+			info: 0,
+		}).lean<IPotter[]>()).filter(potter => potter.isLNT === true);
+		potters.sort((a, b) => (a.name > b.name)
+			? 1
+			: ((b.name > a.name)
+					? -1
+					: 0));
 
 		potters.forEach((potter) => {
 			const pathToPotterFolder = `${STATIC_URL}/${POTTERS}/${potter.id}`;

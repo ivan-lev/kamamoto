@@ -29,7 +29,10 @@ export function isValidSlidesKey(key: string) {
 
 export function getSlidesFolder(target: SlidesTarget, key: string) {
 	const targetFolder = SLIDES_TARGETS[target];
-	return { dir: path.join(STATIC_DIR, targetFolder, key, 'slides'), url: `${STATIC_URL}/${targetFolder}/${key}/slides` };
+	return {
+		dir: path.join(STATIC_DIR, targetFolder, key, 'slides'),
+		url: `${STATIC_URL}/${targetFolder}/${key}/slides`,
+	};
 }
 
 // Только локальные файлы: внешние ссылки и пути с подпапками не трогаем
@@ -49,7 +52,9 @@ export async function removeUnusedSlides(target: SlidesTarget, key: string, prev
 
 	const { dir } = getSlidesFolder(target, key);
 	const usedFilenames = getLocalFilenames(nextArticle);
-	const removedFilenames = [...getLocalFilenames(previousArticle)].filter(filename => !usedFilenames.has(filename));
+	const removedFilenames = [
+		...getLocalFilenames(previousArticle),
+	].filter(filename => !usedFilenames.has(filename));
 
 	await Promise.all(removedFilenames.map(async (filename) => {
 		try {

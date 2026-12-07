@@ -40,12 +40,19 @@ export function isImageTarget(target: string): target is ImageTarget {
 
 // Ключ нужен ровно тем разделам, у которых hasKey, и должен быть безопасным именем папки
 export function isValidImageKey(target: ImageTarget, key?: string) {
-	return IMAGE_TARGETS[target].hasKey ? key !== undefined && isValidSlidesKey(key) : key === undefined;
+	return IMAGE_TARGETS[target].hasKey
+		? key !== undefined && isValidSlidesKey(key)
+		: key === undefined;
 }
 
 export function getImageFolder(target: ImageTarget, key?: string) {
-	const folder = key ? `${IMAGE_TARGETS[target].folder}/${key}` : IMAGE_TARGETS[target].folder;
-	return { dir: path.join(STATIC_DIR, folder), url: `${STATIC_URL}/${folder}` };
+	const folder = key
+		? `${IMAGE_TARGETS[target].folder}/${key}`
+		: IMAGE_TARGETS[target].folder;
+	return {
+		dir: path.join(STATIC_DIR, folder),
+		url: `${STATIC_URL}/${folder}`,
+	};
 }
 
 // Удаляет картинку, которую заменили или убрали при сохранении.

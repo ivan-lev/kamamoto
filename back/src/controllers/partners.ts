@@ -12,11 +12,19 @@ const { STATIC_URL, PARTNERS } = PATHS;
 async function getPartners(req: AuthRequest, res: Response, next: NextFunction) {
 	const isAdmin = Boolean(req.user);
 	try {
-		const partners = await Partner.find(isAdmin ? {} : { isActive: true });
+		const partners = await Partner.find(isAdmin
+			? {}
+			: { isActive: true });
 		const newPartners = partners.map((partner: PartnerType) => {
 			const { _id, isActive, link, logo, title } = partner;
 			const logoPath = `${STATIC_URL}/${PARTNERS}/${logo}`;
-			return { _id, isActive, link, title, logo: isAdmin ? logo : logoPath };
+			return {
+				_id,
+				isActive,
+				link,
+				title,
+				logo: isAdmin ? logo : logoPath,
+			};
 		});
 		res.send(newPartners);
 	}

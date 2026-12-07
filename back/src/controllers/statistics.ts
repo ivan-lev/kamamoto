@@ -24,7 +24,16 @@ export async function getStatistics(req: Request, res: Response, next: NextFunct
 			Terms.estimatedDocumentCount(),
 			Markers.countDocuments({ isActive: true }),
 		]);
-		res.send({ exhibits, exhibitions, categories, partners, letters, articles: potters + styles + meibutsu, terms, mapPins });
+		res.send({
+			exhibits,
+			exhibitions,
+			categories,
+			partners,
+			letters,
+			articles: potters + styles + meibutsu,
+			terms,
+			mapPins,
+		});
 	}
 	// у подсчёта нет ошибок, которые переводит handleMongooseError: только сбой БД → 500
 	catch (error) {
