@@ -51,7 +51,7 @@ mongosh ... ./test-queries.js
 
 После этого `npm run dev` работает как обычно: MongoDB слушает `127.0.0.1:27017` (docker), креды и БД — из `.env`.
 
-Служебные файлы (генерируются один раз, не коммитятся): `mongo/search/keyfile`, `mongo/search/mongot-password` (chmod 600 — mongot падает при более широких правах).
+Служебные файлы (генерируются один раз, не коммитятся): `mongo/search/keyfile`, `mongo/search/mongot-password` (chmod 600 — mongot падает при более широких правах). rsync'ом они не передаются (исключены в `rsync-rules.txt`: rsync тянет владельца 501:staff с мак-хоста, и mongod от uid 999 перестаёт читать keyfile); на VPS владелец и права выставляются автоматически при каждом запуске `ops.sh` (keyfile — 999:999/600, mongot-password — 600).
 
 ## 4. Индексы
 
@@ -88,7 +88,7 @@ mongosh ... ./test-queries.js
 2. В `docker-compose.yml` для `mongo`: добавить в `command` `--replSet rs0`, `--keyFile /etc/mongo/keyfile` и setParameter-ы как в `mongo/search/docker-compose.yml`; примонтировать keyfile (chmod 600). Данные в `./mongo/db_dump` не переносятся и не удаляются.
 3. Добавить сервис `mongot`: сеть `app-net`, без публикации портов, volume `mongot_data`, политика `x-logging`, `depends_on: mongo`.
 4. Однократно: `docker exec mongo mongosh ... --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"mongo:27017"}]})'`.
-5. Создать `mongotUser` (searchCoordinator) и `mongot-password` (600).
+5. Создать `mongotUser` (searchCoordinator), `keyfile` и `mongot-password` (600; keyfile — `chown 999:999`, иначе mongod от uid 999 его не прочитает; дальше права будет чинить `ops.sh`).
 6. Применить индексы: `bash mongo/search/indexes/rebuild.sh` из корня проекта на VPS — креды берёт из env контейнера mongo (как dump.sh/restore.sh) и ждёт статуса READY.
 7. Рестарт `back`; проверка `curl 'https://kamamoto.ru/api/search?q=Tokoname'`.
 

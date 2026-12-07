@@ -15,3 +15,9 @@ logs
 
 db_dump
 backups
+
+# секреты mongot-связки: генерируются на месте (setup-dev.sh локально, вручную на VPS),
+# rsync'ом не возим — он тянет с мак-хоста владельца 501:staff, из-за которого mongod
+# (uid 999 в контейнере) не может читать keyfile. Права/владельца на VPS выставляет ops.sh
+keyfile
+mongot-password

@@ -48,7 +48,7 @@ Caddy также отвечает за канонические URL (301): уб�
 | `upload:config` | `.env`, `Caddyfile`, `docker-compose.yml`, `ops.sh` + `mongo/` |
 | `upload:all` | весь репозиторий |
 
-Исключения — в `rsync-rules.txt`: `node_modules`, `dist`, `.git`, `*.md`, `logs`, `db_dump`, `backups` и т.д. После загрузки на VPS запускается `./ops.sh <service>`.
+Исключения — в `rsync-rules.txt`: `node_modules`, `dist`, `.git`, `*.md`, `logs`, `db_dump`, `backups`, а также секреты mongot-связки `keyfile` и `mongot-password` (rsync тянет с мак-хоста владельца 501:staff, из-за которого mongod в контейнере не может читать keyfile; на VPS владелец/права выставляются в `ops.sh` перед запуском контейнеров). После загрузки на VPS запускается `./ops.sh <service>`.
 
 ## Синхронизация БД (`mongo/`)
 

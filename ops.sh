@@ -19,6 +19,29 @@ if [ -z "$SERVICE" ]; then
   exit 1
 fi
 
+# Перед запуском контейнеров чиним владельца и права секретов mongot-связки.
+# rsync тянет файлы с локальной машины вместе с владельцем 501:staff (macOS),
+# а mongod в официальном образе mongo работает от uid 999: keyfile с чужим
+# владельцем он прочитать не может и уходит в рестарт-луп. mongot читает password
+# от root внутри контейнера, поэтому для него критична только ширина прав (>600 — падает).
+fix_mongo_search_permissions() {
+  local keyfile="mongo/search/keyfile"
+  local password="mongo/search/mongot-password"
+
+  if [ -f "$keyfile" ]; then
+    chown 999:999 "$keyfile"
+    chmod 600 "$keyfile"
+    echo "===== $keyfile: владелец 999:999, права 600 ====="
+  fi
+
+  if [ -f "$password" ]; then
+    chmod 600 "$password"
+    echo "===== $password: права 600 ====="
+  fi
+}
+
+fix_mongo_search_permissions
+
 rebuild_service() {
   local svc="$1"
   echo "===== Processing $svc ====="
