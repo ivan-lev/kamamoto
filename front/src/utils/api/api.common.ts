@@ -23,7 +23,7 @@ function getResponseMessage(data: unknown): string | undefined {
 
 // T — формат успешного ответа, его объявляет функция API в своей сигнатуре (Promise<...>).
 // Это единственное место, где мы верим бэку на слово: ответ во время выполнения не проверяется,
-// поэтому типы в front/src/types/* должны совпадать с тем, что реально отдаёт бэк (см. .claude/specs/api.md)
+// поэтому типы в front/src/types/* должны совпадать с тем, что реально отдаёт бэк (см. .agents/specs/api.md)
 export async function checkResponseStatus<T = unknown>(response: Response): Promise<T> {
 	const data: unknown = await response.json().catch(() => null);
 

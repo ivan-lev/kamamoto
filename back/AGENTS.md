@@ -59,7 +59,7 @@ async function updateThing(req: Request, res: Response, next: NextFunction) {
 
 - На диске: `STATIC_DIR = path.resolve(__dirname, '../../../static')`. Из `src/variables/` и из `dist/variables/` это корень репозитория, `/static`. В Docker `./static` монтируется в `/static`.
 - В ответах: `PATHS.STATIC_URL` — в production `/${STATIC_URL}` (то есть `/static`), в dev `${BASE_URL}:${PORT}/${STATIC_URL}`.
-- Контроллер сам собирает полный URL из имени файла. Шаблоны путей по сущностям — в `.claude/specs/data-model.md`.
+- Контроллер сам собирает полный URL из имени файла. Шаблоны путей по сущностям — в `.agents/specs/data-model.md`.
 - Чтобы в ответе не было `_id`, используется `.select({ _id: 0 })` / `'-_id'`. Исключения: партнёры и маркеры — там `_id` служит ключом.
 - Для чтения с последующей правкой полей удобнее `.lean<T>()`, чем мутировать документ Mongoose.
 
