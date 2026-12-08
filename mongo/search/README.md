@@ -55,7 +55,7 @@ mongosh ... ./test-queries.js
 
 ## 4. Индексы
 
-Четыре индекса (определения — `mongo/search/indexes/*.json`):
+Шесть индексов (определения — `mongo/search/indexes/*.json`, соответствие «коллекция → индекс» — в `collections.js`, общий для `apply-indexes.js`, `drop-and-create.js` и `rebuild.sh`):
 
 | Коллекция | Индекс | Поля |
 |---|---|---|
@@ -63,6 +63,8 @@ mongosh ... ./test-queries.js
 | `potters` | `potters_search` | `name`, `japaneseName`, `id`, `info`, `article.content` |
 | `meibutsus` | `meibutsu_search` | `name`, `japaneseName`, `id`, `info`, `article.content` |
 | `terms` | `terms_search` | `title`, `kanji`, `romaji`, `id`, `definition` |
+| `japaneseexhibitions` | `japanese_organisations_search` | `title`, `kanji`, `id`, `description` |
+| `japanesesocieties` | `japanese_organisations_search` | `title`, `kanji`, `id`, `description` (то же определение, другая коллекция) |
 
 Анализаторы: базовый `lucene.standard` + multi-поля `.ru` (`lucene.russian`, лемматизация) и `.ja` (`lucene.japanese` — kuromoji: разбиение текста без пробелов на токены, кандзи/хирагана/катакана). HTML в `description`/`info`/`article.content` индексируется как есть (теги дают незначительный шум), сниппеты API отдаёт уже очищенными от тегов. Веса полей задаются на уровне запроса (`score: { boost: { value: N } }`): заголовок 10 → имена/slug 6–8 → описание 4–5 → содержимое 2. Индекс-time `score.boost` этой версией mongot не поддерживается.
 
@@ -75,12 +77,13 @@ mongosh ... ./test-queries.js
 `GET /api/search?q=<строка>&limit=<1..50>` (по умолчанию 20). Ответ:
 
 ```json
-{ "items": [ { "title": "...", "link": "/ceramic-styles/tokoname", "snippet": "...", "thumbnail": "..." } ], "query": "..." }
+{ "items": [ { "title": "...", "link": "/ceramic-styles/tokoname", "snippet": "...", "thumbnail": "...", "type": "article" } ], "query": "..." }
 ```
 
 - 400 — ошибки валидации (celebrate); 503 «Поиск временно недоступен» — недоступен mongot/индекс; 200 с пустым `items` — нет результатов.
-- Публичный (GET проходит мимо JWT-авторизации). Фильтр публикации: `styles.showArticle: true`, `potters.showArticle: true, isLNT: true`, `meibutsus.showArticle: true`; `terms` — вся коллекция.
+- Публичный (GET проходит мимо JWT-авторизации). Фильтр публикации: `styles.showArticle: true`, `potters.showArticle: true, isLNT: true`, `meibutsus.showArticle: true`, `japaneseexhibitions.showArticle: true`, `japanesesocieties.showArticle: true`; `terms` — вся коллекция.
 - Единый список по убыванию `searchScore`, без пагинации.
+- `type`: `article` (стили, гончары, вещи с именем), `term` (глоссарий), `organisation` (выставки и сообщества). У записей выставок и сообществ своей страницы нет, `link` ведёт на якорь в разделе: `/<раздел>#<id>`.
 
 ## 6. Миграция production (НЕ выполнялась — требует согласования)
 

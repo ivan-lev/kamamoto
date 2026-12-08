@@ -1,6 +1,9 @@
 import type { NextFunction, Request, Response } from 'express';
+import type { Model } from 'mongoose';
+import type { JapaneseOrganisation } from '../types/japaneseOrganisation';
 import { mongo } from 'mongoose';
 import { SearchUnavailableError } from '../errors/search-unavailable-error';
+import { JapaneseExhibition, JapaneseSociety } from '../models/japaneseOrganisation';
 import Meibutsu from '../models/meibutsu';
 import Potter from '../models/potter';
 import CeramicStyleModel from '../models/style';
@@ -8,7 +11,7 @@ import Term from '../models/term';
 import { ERROR_MESSAGES } from '../variables/messages';
 import { PATHS } from '../variables/paths';
 
-const { CERAMIC_STYLES, DICTIONARY, LNT_POTTERS, MEIBUTSU, STATIC_URL, POTTERS } = PATHS;
+const { CERAMIC_STYLES, DICTIONARY, JAPANESE_EXHIBITIONS, JAPANESE_SOCIETIES, LNT_POTTERS, MEIBUTSU, STATIC_URL, POTTERS } = PATHS;
 
 const SNIPPET_LENGTH = 200;
 
@@ -17,8 +20,8 @@ interface SearchItem {
 	link: string;
 	snippet: string;
 	thumbnail: string;
-	// article — стили керамики и мастера, term — глоссарий
-	type: 'article' | 'term';
+	// article — стили керамики и мастера, term — глоссарий, organisation — выставки и сообщества
+	type: 'article' | 'term' | 'organisation';
 	score: number;
 }
 
@@ -288,16 +291,83 @@ async function searchTerms(query: string, limit: number): Promise<SearchItem[]> 
 	});
 }
 
+// Выставки и сообщества: один индекс и структура записи, различаются только модель и раздел.
+// Вес те же, что у терминов, чтобы скоры были сопоставимы с глоссарием
+function createSearchJapaneseOrganisations(
+	model: Model<JapaneseOrganisation>,
+	section: 'japanese-exhibitions' | 'japanese-societies',
+) {
+	return async function searchJapaneseOrganisations(query: string, limit: number): Promise<SearchItem[]> {
+		const pipeline = [
+			{
+				$search: {
+					index: 'japanese_organisations_search',
+					compound: {
+						should: buildClauses([
+							{ path: 'title', boost: 10 },
+							{ path: 'title.ru', boost: 10 },
+							{ path: 'title.ja', boost: 10 },
+							{ path: 'kanji', boost: 8 },
+							{ path: 'id', boost: 6 },
+							{ path: 'description', boost: 4 },
+							{ path: 'description.ru', boost: 4 },
+							{ path: 'description.ja', boost: 4 },
+						], query),
+					},
+				},
+			},
+			// неопубликованные записи искать нельзя: GET отдаёт их любому
+			{
+				$match: { showArticle: true },
+			},
+			{ $limit: limit },
+			{
+				$project: {
+					_id: 0,
+					title: 1,
+					id: 1,
+					description: 1,
+					image: 1,
+					score: { $meta: 'searchScore' },
+				},
+			},
+		];
+
+		const results = await model.aggregate(pipeline);
+
+		return results.map((item) => {
+			const image = item.image
+				? `${STATIC_URL}/${section}/${item.image}`
+				: '';
+
+			return {
+				title: item.title,
+				// записи не имеют своей страницы — на сайте это якорь в разделе
+				link: `/${section}#${item.id}`,
+				snippet: truncate(toPlainText(item.description || ''), SNIPPET_LENGTH),
+				thumbnail: image,
+				type: 'organisation' as const,
+				score: item.score,
+			};
+		});
+	};
+}
+
+const searchExhibitions = createSearchJapaneseOrganisations(JapaneseExhibition, JAPANESE_EXHIBITIONS);
+const searchSocieties = createSearchJapaneseOrganisations(JapaneseSociety, JAPANESE_SOCIETIES);
+
 async function search(req: Request, res: Response, next: NextFunction) {
 	const query = String(req.query.q ?? '').trim();
 	const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 50);
 
 	try {
-		const [styles, potters, meibutsu, terms] = await Promise.all([
+		const [styles, potters, meibutsu, terms, exhibitions, societies] = await Promise.all([
 			searchStyles(query, limit),
 			searchPotters(query, limit),
 			searchMeibutsu(query, limit),
 			searchTerms(query, limit),
+			searchExhibitions(query, limit),
+			searchSocieties(query, limit),
 		]);
 
 		const items = [
@@ -305,6 +375,8 @@ async function search(req: Request, res: Response, next: NextFunction) {
 			...potters,
 			...meibutsu,
 			...terms,
+			...exhibitions,
+			...societies,
 		]
 			.sort((a, b) => b.score - a.score)
 			.slice(0, limit)

@@ -32,6 +32,7 @@ for f in mongo/search/indexes/*.json; do
 	docker cp "$f" mongo:/tmp/ >/dev/null
 done
 docker cp mongo/search/indexes/drop-and-create.js mongo:/tmp/ >/dev/null
+docker cp mongo/search/indexes/collections.js mongo:/tmp/ >/dev/null
 mongosh_in_container /tmp/drop-and-create.js
 
 echo "==> Ожидание статуса READY"
@@ -41,7 +42,7 @@ for i in $(seq 1 60); do
 	statuses=$(mongosh_in_container --eval '
 		(() => {
 			const out = [];
-			for (const coll of ["styles", "potters", "meibutsus", "terms"]) {
+			for (const coll of Object.keys(require("/tmp/collections.js"))) {
 				let status = "MISSING";
 				for (const index of db.getCollection(coll).getSearchIndexes()) {
 					status = index.status || "PENDING";

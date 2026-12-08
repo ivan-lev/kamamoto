@@ -22,6 +22,12 @@ q('styles', 'articles_search', '備前焼', styleFields);
 q('potters', 'potters_search', 'Аракава Тоёдзо', potterFields);
 q('potters', 'potters_search', 'Arakawa Toyozo', potterFields);
 q('potters', 'potters_search', '荒川豊蔵', potterFields);
-q('meibutsu', 'meibutsu_search', 'Кидзаэмон', meibutsuFields);
-q('meibutsu', 'meibutsu_search', 'Kizaemon', meibutsuFields);
-q('meibutsu', 'meibutsu_search', '喜左衛門', meibutsuFields);
+q('meibutsus', 'meibutsu_search', 'Кидзаэмон', meibutsuFields);
+q('meibutsus', 'meibutsu_search', 'Kizaemon', meibutsuFields);
+q('meibutsus', 'meibutsu_search', '喜左衛門', meibutsuFields);
+
+const organisationFields = ['title', 'title.ru', 'title.ja', 'id', 'kanji', 'description', 'description.ru', 'description.ja'];
+q('japaneseexhibitions', 'japanese_organisations_search', 'Ниттэн', organisationFields);
+q('japaneseexhibitions', 'japanese_organisations_search', '日本伝統工芸展', organisationFields);
+q('japanesesocieties', 'japanese_organisations_search', 'Когэй', organisationFields);
+q('japanesesocieties', 'japanese_organisations_search', '民藝', organisationFields);

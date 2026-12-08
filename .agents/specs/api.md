@@ -120,6 +120,14 @@ Body лота: `category`, `style`, `potter` передаются **строка
 
 Устроено идентично `/japanese-exhibitions`: на бэке один общий код (`types/japaneseOrganisation.ts`, `models/japaneseOrganisation.ts`, `controllers/japaneseOrganisations.ts`, `routes/japaneseOrganisations.ts`, сообщения `ERROR_MESSAGES.JAPANESE_ORGANISATION`), различаются только модель (коллекция) и папка с картинками — `static/japanese-societies/`. На фронте общий тип `JapaneseOrganisation`, `api.usefulArticles.*` и компоненты админки `admin/JapaneseOrganisations/` (тип и API на фронте тоже `JapaneseOrganisation` / `api.japaneseOrganisations`).
 
+## Search — поиск `/search`
+
+| Метод | Путь | Валидатор | Ответ |
+|---|---|---|---|
+| GET | `/` | `searchValidator` (`q` 1–200 символов, `limit` 1–50, по умолчанию 20) | `{ items, query }`; единый список по убыванию релевантности |
+
+`type` в ответе: `article` (стили, гончары, вещи с именем), `term` (словарь), `organisation` (выставки и сообщества — ссылка `/<раздел>#<id>`). Ищут только записи с `showArticle: true` (кроме словаря). 503 — недоступен mongot или индекс. Индексы и их пересборка — в [mongo/search/README.md](../../mongo/search/README.md).
+
 ## Exhibitions — выставки `/exhibitions`
 
 | Метод | Путь | Валидатор | Ответ |
