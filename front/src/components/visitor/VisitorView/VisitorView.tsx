@@ -26,8 +26,7 @@ const Exhibitions = lazy(() => import('@/components/visitor/Exhibitions/Exhibiti
 const ExhibitView = lazy(() => import('@/components/visitor/ExhibitView/ExhibitView'));
 const Files = lazy(() => import('@/components/visitor/Files/Files'));
 const HomePage = lazy(() => import('@/components/visitor/HomePage/HomePage'));
-const JapaneseExhibitions = lazy(() => import('@/components/visitor/JapaneseExhibitions/JapaneseExhibitions'));
-const JapaneseSocieties = lazy(() => import('@/components/visitor/JapaneseSocieties/JapaneseSocieties'));
+const JapaneseOrganisations = lazy(() => import('@/components/visitor/JapaneseOrganisations/JapaneseOrganisations'));
 const LNTPotter = lazy(() => import('@/components/visitor/LNTPotter/LNTPotter'));
 const LNTPotters = lazy(() => import('@/components/visitor/LNTPotters/LNTPotters'));
 const Map = lazy(() => import('@/components/visitor/Map/Map'));
@@ -70,8 +69,8 @@ export default function VisitorView() {
 						<Route path="dictionary" element={ <Dictionary /> } />
 						<Route path="ceramic-styles" element={ <Articles /> } />
 						<Route path="ceramic-styles/:style" element={ <CeramicStyle /> } />
-						<Route path="japanese-exhibitions" element={ <JapaneseExhibitions /> } />
-						<Route path="japanese-societies" element={ <JapaneseSocieties /> } />
+						<Route path="japanese-exhibitions" element={ <JapaneseOrganisations section="japanese-exhibitions" /> } />
+						<Route path="japanese-societies" element={ <JapaneseOrganisations section="japanese-societies" /> } />
 						<Route path="map" element={ <Map /> } />
 						<Route path="search" element={ <SearchPage /> } />
 						<Route path="lnt-potters" element={ <LNTPotters /> } />

@@ -18,6 +18,8 @@ export const PATHS = Object.freeze({
 	LNT_POTTERS: 'lnt-potters',
 	PAGES: 'pages', // og.jpg страниц без записи в БД: static/pages/<страница>/og.jpg
 	TERMS: 'terms',
+	JAPANESE_EXHIBITIONS: 'japanese-exhibitions',
+	JAPANESE_SOCIETIES: 'japanese-societies',
 	// public folder on disk, lives outside back/ so deploys never wipe it
 	STATIC_DIR: path.resolve(__dirname, '../../../static'),
 	STATIC_URL: NODE_ENV === 'production'

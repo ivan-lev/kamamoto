@@ -8,6 +8,7 @@ import Complectation from '@/components/admin/Complectation/Complectation';
 import AdminDictionary from '@/components/admin/Dictionary/Dictionary';
 import AdminExhibitions from '@/components/admin/Exbitions/Exhibitions';
 import ExhibitsView from '@/components/admin/Exhibits/ExhibitsView';
+import JapaneseOrganisations from '@/components/admin/JapaneseOrganisations/JapaneseOrganisations';
 import AdminLetters from '@/components/admin/Letters/Letters';
 import Login from '@/components/admin/Login/Login';
 import Markers from '@/components/admin/Markers/Markers';
@@ -34,6 +35,8 @@ export default function AdminView() {
 					<Route path="complectation" element={ <Complectation /> } />
 					<Route path="potters" element={ <Potters /> } />
 					<Route path="meibutsu" element={ <Meibutsu /> } />
+					<Route path="japanese-exhibitions" element={ <JapaneseOrganisations section="japanese-exhibitions" /> } />
+					<Route path="japanese-societies" element={ <JapaneseOrganisations section="japanese-societies" /> } />
 					<Route path="dictionary" element={ <AdminDictionary /> } />
 					<Route path="map" element={ <Markers /> } />
 				</Route>

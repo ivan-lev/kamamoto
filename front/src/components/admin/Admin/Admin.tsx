@@ -43,6 +43,8 @@ export default function Admin() {
 		{ title: 'Комплектация', path: 'complectation/' },
 		{ title: 'Гончары', path: 'potters/' },
 		{ title: 'Вещи с именем', path: 'meibutsu/' },
+		{ title: 'Японские выставки', path: 'japanese-exhibitions/' },
+		{ title: 'Японские сообщества', path: 'japanese-societies/' },
 		{ title: 'Словарь', path: 'dictionary/' },
 		{ title: 'Карта', path: 'map/' },
 	];

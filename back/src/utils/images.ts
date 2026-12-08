@@ -4,7 +4,7 @@ import { ERROR_MESSAGES } from '../variables/messages';
 import { PATHS } from '../variables/paths';
 import { isValidSlidesKey } from './slides';
 
-const { CERAMIC_STYLES, DICTIONARY, MEIBUTSU, STATIC_DIR, STATIC_URL } = PATHS;
+const { CERAMIC_STYLES, DICTIONARY, MEIBUTSU, STATIC_DIR, STATIC_URL, JAPANESE_EXHIBITIONS, JAPANESE_SOCIETIES } = PATHS;
 
 // Разделы с одиночными картинками записи (не слайды статьи). Файл лежит в /static/<папка раздела>/<файл>,
 // а если у раздела hasKey — в папке записи /static/<папка раздела>/<key>/<файл> (key — name стиля и т.п.).
@@ -27,6 +27,19 @@ export const IMAGE_TARGETS = {
 	'meibutsu': {
 		folder: MEIBUTSU,
 		hasKey: true,
+		mimeRegex: /^image\/(?:jpeg|webp)$/,
+		wrongTypeMessage: ERROR_MESSAGES.UPLOAD.WRONG_TYPE_JPG_WEBP,
+	},
+	// картинки записей разделов «Полезное» (japaneseOrganisationValidator пропускает только jpg/webp)
+	'japanese-exhibitions': {
+		folder: JAPANESE_EXHIBITIONS,
+		hasKey: false,
+		mimeRegex: /^image\/(?:jpeg|webp)$/,
+		wrongTypeMessage: ERROR_MESSAGES.UPLOAD.WRONG_TYPE_JPG_WEBP,
+	},
+	'japanese-societies': {
+		folder: JAPANESE_SOCIETIES,
+		hasKey: false,
 		mimeRegex: /^image\/(?:jpeg|webp)$/,
 		wrongTypeMessage: ERROR_MESSAGES.UPLOAD.WRONG_TYPE_JPG_WEBP,
 	},

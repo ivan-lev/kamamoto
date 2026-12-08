@@ -24,6 +24,8 @@
 | `GET /exhibitions/` | заголовок не используется: с токеном | без токена |
 | `GET /potters/` | всегда | никогда |
 | `GET /meibutsu/` | всегда | никогда |
+| `GET /japanese-exhibitions/` | `is-admin: true` | иначе |
+| `GET /japanese-societies/` | `is-admin: true` | иначе |
 | `GET /exhibits/` (только с токеном) | всегда | никогда |
 
 Фронтовые `api.*.getX(isAdmin = false)` всегда отправляют заголовок явно (`'true'` или `'false'`), так что на практике всё работает. В новом коде использовать форму `req.headers['is-admin'] === 'true'`.
@@ -102,6 +104,21 @@ Body лота: `category`, `style`, `potter` передаются **строка
 
 `id` — `[a-z0-9-]+` (адрес статьи `/meibutsu/<id>` и папка в `static/meibutsu/<id>/`), `name` — русское название (≥ 3 символов, unique), `photo` — `*.jpg/webp` или `''`, `info` — HTML, `showArticle` — публикация статьи.
 Запись с `id: 'articles'` открыть нельзя (перекрыта статическим роутом).
+
+## Japanese exhibitions — японские выставки `/japanese-exhibitions`
+
+| Метод | Путь | Валидатор | Ответ |
+|---|---|---|---|
+| GET | `/` | `is-admin` | админке — все записи с сырыми именами картинок; сайту — только `showArticle: true`, `image` → URL |
+| POST | `/` | `japaneseOrganisationValidator` | 201, созданная запись без `_id` |
+| PATCH | `/:id` | `japaneseOrganisationValidator` | 200, запись без `_id`; заменённая картинка удаляется с диска |
+| DELETE | `/:id` | `japaneseOrganisationValidator` (params) | 200, удалённая запись без `_id`, картинка удаляется с диска |
+
+Поля: `id` — `[a-z0-9-]+` (unique, он же якорь на странице: ссылки между разделами вида `/japanese-societies#<id>`), `title` — простой текст, `kanji`, `image` — `*.jpg/webp` или `''` (лежит в `static/japanese-exhibitions/`), `description` — HTML, `showArticle`.
+
+## Japanese societies — японские керамические сообщества `/japanese-societies`
+
+Устроено идентично `/japanese-exhibitions`: на бэке один общий код (`types/japaneseOrganisation.ts`, `models/japaneseOrganisation.ts`, `controllers/japaneseOrganisations.ts`, `routes/japaneseOrganisations.ts`, сообщения `ERROR_MESSAGES.JAPANESE_ORGANISATION`), различаются только модель (коллекция) и папка с картинками — `static/japanese-societies/`. На фронте общий тип `JapaneseOrganisation`, `api.usefulArticles.*` и компоненты админки `admin/JapaneseOrganisations/` (тип и API на фронте тоже `JapaneseOrganisation` / `api.japaneseOrganisations`).
 
 ## Exhibitions — выставки `/exhibitions`
 
@@ -184,7 +201,8 @@ PATCH удаляет с диска прежнюю картинку, если `im
 `target` ∈ `IMAGE_TARGETS` (`back/src/utils/images.ts`):
 - `dictionary` — без `key`, jpeg|webp (как в `termValidator`), фронт шлёт имя = `id` термина;
 - `ceramic-styles` — `key` = `name` стиля, jpeg|webp|svg (тхумб — jpg/webp, карта — svg; поле↔формат проверяет `ceramicStyleValidator`), фронт шлёт имя = `name` стиля → `bizen.webp`, `bizen.svg`. Заменённые тхумб и карту `PATCH /ceramic-styles/:name` удаляет с диска (если имя стиля не менялось);
-- `meibutsu` — `key` = `id` вещи, jpeg|webp (фото вещи, как в `meibutsuValidator`), фронт шлёт имя = `id`. Заменённое фото `PATCH /meibutsu/:id` удаляет с диска (если id не менялся).
+- `meibutsu` — `key` = `id` вещи, jpeg|webp (фото вещи, как в `meibutsuValidator`), фронт шлёт имя = `id`. Заменённое фото `PATCH /meibutsu/:id` удаляет с диска (если id не менялся);
+- `japanese-exhibitions` и `japanese-societies` — без `key`, jpeg|webp (как в `japaneseOrganisationValidator`), картинки лежат в `static/<раздел>/`. Заменённую/удалённую картинку чистят PATCH и DELETE записи.
 
 Имя файла в multipart — желаемое имя. Ответ 201: `{ filename, url }`, запись в БД фронт сохраняет отдельным запросом.
 

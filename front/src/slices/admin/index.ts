@@ -5,6 +5,7 @@ import comlectationReducer from '@/slices/admin/complectations';
 import dictionaryReducer from '@/slices/admin/dictionary';
 import exhibitionsReducer from '@/slices/admin/exhibitions';
 import exhibitsReducer from '@/slices/admin/exhibits';
+import japaneseOrganisationsReducer from '@/slices/admin/japaneseOrganisations';
 import lettersReducer from '@/slices/admin/letters';
 import markersReducer from '@/slices/admin/markers';
 import meibutsuReducer from '@/slices/admin/meibutsu';
@@ -27,6 +28,7 @@ function createAdminStore() {
 			partners: partnersReducer,
 			potters: pottersReducer,
 			user: useReducer,
+			japaneseOrganisations: japaneseOrganisationsReducer,
 		},
 	});
 }

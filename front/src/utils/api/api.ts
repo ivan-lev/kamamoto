@@ -4,6 +4,7 @@ import { ceramicStyles } from '@/utils/api/api.ceramicStyles';
 import { complectation } from '@/utils/api/api.complectation';
 import { exhibitions } from '@/utils/api/api.exhibitions';
 import { exhibits } from '@/utils/api/api.exhibits';
+import { japaneseOrganisations } from '@/utils/api/api.japaneseOrganisations';
 import { letters } from '@/utils/api/api.letters';
 import { maps } from '@/utils/api/api.maps';
 import { meibutsu } from '@/utils/api/api.meibutsu';
@@ -30,4 +31,5 @@ export const api = {
 	statistics,
 	terms,
 	uploads,
+	japaneseOrganisations,
 };

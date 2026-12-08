@@ -12,6 +12,8 @@ MongoDB 8. База `DB_NAME`, аутентификация через `authSour
 | Стиль керамики | `style` → `styles` | `name` (unique, `[a-z-]+`) | `/ceramic-styles/<name>` | `ceramic-styles/<name>/<thumbnail>`, `.../<mapImage>.svg`, `.../slides/*`, `.../og.jpg` или `og.webp` (не в БД, `/uploads/og`) |
 | Гончар | `potter` → `potters` | `id: string` (unique, латиница) | `/lnt-potters/<id>` | `potters/<id>/<photo>`, `potters/<id>/slides/*`, `potters/<id>/og.jpg` |
 | Вещь с именем | `meibutsu` → `meibutsus` | `id: string` (unique, `[a-z0-9-]+`) | `/meibutsu/<id>` | `meibutsu/<id>/<photo>`, `meibutsu/<id>/slides/*`, `meibutsu/<id>/og.jpg` |
+| Японская выставка | `japaneseExhibition` → `japaneseexhibitions` (модель в `models/japaneseOrganisation.ts`) | `id: string` (unique, `[a-z0-9-]+`) | `/japanese-exhibitions` (якоря) | `japanese-exhibitions/<image>` |
+| Японское сообщество | `japaneseSociety` → `japanesesocieties` (модель в `models/japaneseOrganisation.ts`) | `id: string` (unique, `[a-z0-9-]+`) | `/japanese-societies` (якоря) | `japanese-societies/<image>` |
 | Выставка | `exhibition` → `exhibitions` | `id: number` (unique, > 0) | `/exhibitions/<id>` | `exhibitions/<id>/<photos[]>`, `exhibitions/<id>/<poster>`, `exhibitions/<id>/og.jpg` |
 | Термин словаря | `term` → `terms` | `id: string` (`[a-z0-9-]+`) | `/dictionary` (якоря) | `dictionary/<image>` |
 | Маркер карты | `marker` → `markers` | `_id` | `/map` | `map/<image>` |
@@ -61,6 +63,7 @@ article: {
 - **style**: `name`, `title` (unique), `description` (HTML, показывается в карточке лота), `thumbnail`, `mapImage` (svg-миникарта), `showArticle`, `article`.
 - **potter**: `id`, `name` (unique), `japaneseName`, `lifeDates`, `photo`, `info` (HTML), `isLNT` (живое национальное сокровище), `showArticle`, `article`.
 - **meibutsu**: `id` (адрес `/meibutsu/<id>` и папка в статику), `name` (unique, русское название вещи), `japaneseName`, `photo` (jpg/webp в `meibutsu/<id>/`), `info` (HTML), `showArticle`, `article`.
+- **japaneseExhibition / japaneseSociety**: записи разделов «Полезное» (общий тип `JapaneseOrganisation`): `id` (он же якорь на странице), `title` (простой текст), `kanji`, `image` (jpg/webp в `japanese-exhibitions/` или `japanese-societies/`), `description` (HTML), `showArticle`. До 2026-12-07 были захардкожены во `front/src/variables/useful/`, мигрированы в БД.
 - **exhibition**: `id`, `year`, `dates` (строка), `city`, `address`, `place`, `name`, `link` (URL или ''), `description`, `photos[]`, `poster`, `curators`, `organisators`, `isActive`.
 - **term**: `id`, `title`, `kanji`, `romaji`, `image`, `definition` (HTML), `letter` (первая буква раздела словаря, задаётся вручную).
 - **marker**: `geocode [lat, lng]`, `title`, `kanji`, `romaji`, `info` (HTML), `image`, `isActive`, `groupName`.
