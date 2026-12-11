@@ -1,0 +1,22 @@
+{
+	"terms": [
+		{ "id": "anagama", "title": "Анагама", "kanji": "穴窯", "romaji": "anagama", "definition": "однокамерная печь для обжига керамики", "letter": "а", "image": "keep.webp" }
+	],
+	"published": {
+		"_id": "fixture-document",
+		"id": "fixture",
+		"name": "fixture",
+		"title": "Тестовая статья",
+		"showArticle": true,
+		"photo": "original.webp",
+		"article": [
+			{ "content": "<p>Обжиг в <i>анагаме</i>.</p>", "slides": [{ "filename": "original.webp", "source": "https://museum.example/item", "caption": "Исходная подпись" }] },
+			{ "content": "<h3>Источники:</h3>\n<ul><li><p><a href=\"https://museum.example/item\">museum.example</a></p></li></ul>", "slides": [] }
+		]
+	},
+	"repeatedLinks": "<p><a href=\"/dictionary#anagama\"><i>анагама</i></a> и <a href=\"/dictionary#anagama\"><i>анагама</i></a>.</p>",
+	"excludedMentions": "<h2>Анагама</h2><p><a href=\"https://museum.example\">анагама</a></p><h3>Источники:</h3><ul><li><p><i>анагама</i></p></li></ul>",
+	"newArticle": "<!-- block -->\n<p>Новый текст.</p>\n<!-- block -->\n<h2>История</h2>\n<p>Проверенный факт.</p>",
+	"cleanHtml": "<!-- block -->\n<p>Обжиг в печи <i>анагама</i> при 1300 °C.</p>",
+	"invalidHtml": "<!-- block -->\n<p><i><a href=\"/dictionary#anagama\">анагама</a></i></p>\n<div>1300°C</div>"
+}

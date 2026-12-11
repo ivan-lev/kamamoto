@@ -1,6 +1,6 @@
 ---
 name: update-deps
-description: Update npm dependencies, docker-compose image tags, and GitHub Actions versions across this monorepo's workspaces (root, back, front, yuding), syncing package.json ranges to match. Use when the user shares a Renovate Dependency Dashboard issue, asks to update/bump dependencies, or asks to apply Renovate updates.
+description: Update npm dependencies, docker-compose image tags, and GitHub Actions versions in this monorepo (root, back, front), syncing package.json ranges to match. Include yuding only when explicitly requested. Use when the user shares a Renovate Dependency Dashboard issue, asks to update/bump dependencies, or asks to apply Renovate updates.
 ---
 
 # Update dependencies (kamamoto monorepo)
@@ -23,14 +23,16 @@ This repo has independent `package.json` files (own `node_modules` /
 - `.` (root) — 4-space JSON indent
 - `back/` — 2-space
 - `front/` — 2-space
-- `yuding/` — 2-space
+- `yuding/` — 2-space, only when the user explicitly includes it in the task
 
-Verify this list still matches reality (`ls */package.json`) before running —
-a new workspace may have been added since this skill was written.
+Default scope is root, back, and front. Do not inspect, update, check, or stage
+`yuding/` without an explicit request, as required by the root `AGENTS.md`.
+Check the package files for the selected directories before running commands;
+each directory has its own lockfile and node_modules (no npm workspaces).
 
 ## Workflow
 
-1. **See what's outdated** in each workspace:
+1. **See what's outdated** in each selected directory:
    ```
    npm outdated   # run inside each workspace dir
    ```
@@ -60,12 +62,20 @@ a new workspace may have been added since this skill was written.
    minor/patch tags with `Edit`; skip major action version bumps (e.g.
    `actions/checkout@v5 → v7`) unless confirmed.
 
-5. **Verify nothing broke**:
+5. **Verify nothing broke** in the selected projects. Follow the required
+   checks in the root `AGENTS.md`; run each command inside its project directory:
    ```
-   npm run build            # back (tsc)
-   npx tsc -p tsconfig.json --noEmit   # front, yuding
+   # back
+   npm run build
+   npx tsc --noEmit && npx eslint .
+   # front
+   npm run build
+   npx tsc --noEmit && npx eslint . --max-warnings 0
+   # front, if SCSS was changed
+   npx stylelint '**/*.scss'
    ```
-   Also skim `npm audit` output in each workspace — report high/critical
+   If explicitly included, check yuding according to its own instructions.
+   Also skim `npm audit` output in each selected directory — report high/critical
    findings, but don't apply `--force` fixes (those are usually major bumps)
    without confirmation.
 
@@ -77,7 +87,8 @@ a new workspace may have been added since this skill was written.
    observed auto-staging on save), run `git restore --staged <files>` to
    undo it before the commit step below.
 
-8. **Commit, only if step 5 passed.** Stage exactly the files this workflow
+8. **Commit only when the user explicitly requested a commit and all required
+   checks passed.** Otherwise leave the changes uncommitted. Stage exactly the files this workflow
    touched — `package.json`/`package-lock.json` per workspace,
    `docker-compose.yml`, `.github/workflows/*.yml` — and nothing else (check
    `git status` first; don't sweep up unrelated in-progress changes). Commit

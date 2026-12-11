@@ -2,7 +2,7 @@
 // Читает только локальный API, в базу ничего не пишет.
 // Запуск из корня репозитория: node .agents/skills/ceramics-dictionary-links/scripts/find-terms.js
 // Параметры — переменными окружения:
-// ONLY=styles:karatsu,potters:kaneshige-toyo — только эти статьи (можно и черновики)
+// ONLY=styles:karatsu,potters:kaneshige-toyo,meibutsus:tsukumo — только эти статьи (можно и черновики)
 // TERMS=kohiki,tataki — только эти термины (id), например недавно добавленные в словарь
 // API — адрес бэка, по умолчанию http://localhost:3000
 // OUT_DIR — куда писать report.md и edits.json, по умолчанию temp/dictionary-links
@@ -388,6 +388,8 @@ async function loadArticles() {
 			list.push({ collection: 'styles', key: s.name });
 		for (const p of await getJson(`${API}/api/potters/lnt`) ?? [])
 			list.push({ collection: 'potters', key: p.link.split('/').pop() });
+		for (const m of await getJson(`${API}/api/meibutsu/articles`) ?? [])
+			list.push({ collection: 'meibutsus', key: m.id });
 		// Раздел приёмов может быть ещё не подключён — тогда 404
 		for (const f of await getJson(`${API}/api/features/features`).catch(() => null) ?? [])
 			list.push({ collection: 'features', key: f.name });
@@ -396,12 +398,13 @@ async function loadArticles() {
 	const urls = {
 		styles: [key => `${API}/api/ceramic-styles/${key}`, `${API}/api/ceramic-styles/`, 'name'],
 		potters: [key => `${API}/api/potters/${key}`, `${API}/api/potters/`, 'id'],
+		meibutsus: [key => `${API}/api/meibutsu/${key}`, `${API}/api/meibutsu/`, 'id'],
 		features: [key => `${API}/api/features/${key}`, `${API}/api/features/`, 'name'],
 	};
 	const articles = [];
 	for (const { collection, key } of list) {
 		if (!urls[collection])
-			throw new Error(`неизвестная коллекция ${collection}, нужна styles | potters | features`);
+			throw new Error(`неизвестная коллекция ${collection}, нужна styles | potters | meibutsus | features`);
 		const [one, all, keyField] = urls[collection];
 		// Черновик по адресу статьи отдаёт 404 — ищем в общем списке
 		let doc = await getJson(one(key));

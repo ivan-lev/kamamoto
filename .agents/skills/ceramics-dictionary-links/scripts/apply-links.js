@@ -5,8 +5,8 @@
 // DRY_RUN=1 — только показать, что будет записано
 const fs = require('fs');
 
-// У гончаров ключ — строковый id, у стилей и приёмов — name
-const KEY_FIELDS = Object.freeze({ styles: 'name', potters: 'id', features: 'name' });
+// У гончаров и вещей с именем ключ — строковый id, у стилей и приёмов — name
+const KEY_FIELDS = Object.freeze({ styles: 'name', potters: 'id', meibutsus: 'id', features: 'name' });
 
 const { EDITS_FILE, ONLY_N, DRY_RUN } = process.env;
 

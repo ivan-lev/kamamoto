@@ -1,14 +1,14 @@
 // Записывает статью из article.html в поле article записи локальной базы.
 // Запуск через mongosh --file, параметры — переменными окружения:
 // ARTICLE_FILE — путь к html с блоками, разделёнными <!-- block -->
-// COLLECTION — styles | potters | features, KEY — значение ключа записи
+// COLLECTION — styles | potters | meibutsus | features, KEY — значение ключа записи
 // AFTER=<n> — вставить блоки после n-го блока готовой статьи (0 — в начало);
 //             без AFTER статья записывается целиком, только если её ещё нет
 // DRY_RUN=1 — только показать, что будет записано
 const fs = require('fs');
 
-// У гончаров ключ — строковый id, у стилей и приёмов — name
-const KEY_FIELDS = Object.freeze({ styles: 'name', potters: 'id', features: 'name' });
+// У гончаров и вещей с именем ключ — строковый id, у стилей и приёмов — name
+const KEY_FIELDS = Object.freeze({ styles: 'name', potters: 'id', meibutsus: 'id', features: 'name' });
 
 const { ARTICLE_FILE, COLLECTION, KEY, AFTER, DRY_RUN } = process.env;
 const keyField = KEY_FIELDS[COLLECTION];
