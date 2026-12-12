@@ -89,6 +89,7 @@ function runMongo(script, { collection = 'meibutsus', documents = [fixtures.publ
 async function findTerms({ only, document = fixtures.published } = {}) {
 	const files = {};
 	const requests = [];
+	const localReads = [];
 	const routes = {
 		'/api/terms/': [{ terms: fixtures.terms }],
 		'/api/ceramic-styles/articles': [],
@@ -96,7 +97,6 @@ async function findTerms({ only, document = fixtures.published } = {}) {
 		'/api/features/features': null,
 		'/api/meibutsu/articles': [{ id: document.id }],
 		'/api/meibutsu/fixture': document.showArticle ? document : null,
-		'/api/meibutsu/': [document],
 	};
 	const context = {
 		process: {
@@ -107,6 +107,12 @@ async function findTerms({ only, document = fixtures.published } = {}) {
 		require: function (name) {
 			if (name === 'path')
 				return path;
+			if (name === '../../shared/local-articles.cjs') {
+				return { readLocalArticles: function (collection, key) {
+					localReads.push({ collection, key });
+					return copy([document]);
+				} };
+			}
 			assert.equal(name, 'fs');
 			return {
 				mkdirSync: function () {},
@@ -126,6 +132,7 @@ async function findTerms({ only, document = fixtures.published } = {}) {
 		edits: JSON.parse(files['temp/dictionary-links/edits.json']),
 		report: files['temp/dictionary-links/report.md'],
 		requests,
+		localReads,
 	};
 }
 

@@ -8,6 +8,7 @@
 // OUT_DIR — куда писать report.md и edits.json, по умолчанию temp/dictionary-links
 const fs = require('fs');
 const path = require('path');
+const { readLocalArticles } = require('../../shared/local-articles.cjs');
 
 const API = (process.env.API || 'http://localhost:3000').replace(/\/$/, '');
 const OUT_DIR = process.env.OUT_DIR || 'temp/dictionary-links';
@@ -396,20 +397,19 @@ async function loadArticles() {
 	}
 
 	const urls = {
-		styles: [key => `${API}/api/ceramic-styles/${key}`, `${API}/api/ceramic-styles/`, 'name'],
-		potters: [key => `${API}/api/potters/${key}`, `${API}/api/potters/`, 'id'],
-		meibutsus: [key => `${API}/api/meibutsu/${key}`, `${API}/api/meibutsu/`, 'id'],
-		features: [key => `${API}/api/features/${key}`, `${API}/api/features/`, 'name'],
+		styles: key => `${API}/api/ceramic-styles/${encodeURIComponent(key)}`,
+		potters: key => `${API}/api/potters/${encodeURIComponent(key)}`,
+		meibutsus: key => `${API}/api/meibutsu/${encodeURIComponent(key)}`,
+		features: key => `${API}/api/features/${encodeURIComponent(key)}`,
 	};
 	const articles = [];
 	for (const { collection, key } of list) {
 		if (!urls[collection])
 			throw new Error(`неизвестная коллекция ${collection}, нужна styles | potters | meibutsus | features`);
-		const [one, all, keyField] = urls[collection];
-		// Черновик по адресу статьи отдаёт 404 — ищем в общем списке
-		let doc = await getJson(one(key));
-		if (!doc)
-			doc = (await getJson(all) ?? []).find(d => d[keyField] === key);
+		let doc = await getJson(urls[collection](key));
+		// Общие списки закрыты JWT. Явно выбранный черновик читаем из локальной БД.
+		if (!doc && ONLY.length)
+			doc = readLocalArticles(collection, key)[0];
 		if (!doc?.article?.length) {
 			console.warn(`пропущено ${collection}:${key} — нет статьи`);
 			continue;

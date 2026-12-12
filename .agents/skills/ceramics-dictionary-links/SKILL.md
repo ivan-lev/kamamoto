@@ -23,7 +23,7 @@ description: Расстановка ссылок на словарь /dictionary
 
 ### 1. Поиск
 
-Скрипт [find-terms.js](scripts/find-terms.js) читает словарь и статьи из локального API (`http://localhost:3000`, база не нужна). Если бэк не отвечает — попроси запустить `npm run dev`. Запуск из корня репозитория:
+Скрипт [find-terms.js](scripts/find-terms.js) читает словарь и опубликованные статьи из локального API (`http://localhost:3000`). Для явно выбранного черновика дополнительно нужны `mongosh` и настройки локальной БД: используется общий скрипт только для чтения, без JWT. Если бэк не отвечает — попроси запустить `npm run dev`. Запуск из корня репозитория:
 
 ```bash
 node .agents/skills/ceramics-dictionary-links/scripts/find-terms.js
@@ -31,7 +31,7 @@ node .agents/skills/ceramics-dictionary-links/scripts/find-terms.js
 ONLY=styles:karatsu,potters:kaneshige-toyo TERMS=kohiki,tataki node .agents/skills/ceramics-dictionary-links/scripts/find-terms.js
 ```
 
-`ONLY` — `<коллекция>:<ключ>` (`styles`, `potters`, `meibutsus`, `features`; ключи — в «Где живут статьи»), так можно взять и черновик. Например, `ONLY=meibutsus:<id>`; без `ONLY` опубликованные вещи берутся из `/api/meibutsu/articles`, черновик — из общего `/api/meibutsu/` по `id`. `TERMS` — `id` терминов.
+`ONLY` — `<коллекция>:<ключ>` (`styles`, `potters`, `meibutsus`, `features`; ключи — в «Где живут статьи»), так можно взять и черновик. Например, `ONLY=meibutsus:<id>`; без `ONLY` опубликованные вещи берутся из `/api/meibutsu/articles`, явно выбранный черновик — через `shared/local-articles.cjs` из локальной БД по `id`. Закрытые административные списки не запрашиваются. `TERMS` — `id` терминов.
 
 Скрипт пишет в `temp/dictionary-links/`:
 - `report.md` — находки по статьям со сквозной нумерацией: термин, вид находки, номер блока (с 1), контекст (упоминание в `⟦…⟧`) и предлагаемая замена;

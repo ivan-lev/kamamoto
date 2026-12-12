@@ -129,9 +129,10 @@ test('Meibutsu: опубликованная статья, падежная фо
 	assert.deepEqual(checked.edits, []);
 });
 
-test('Meibutsu: черновик по ONLY загружается из общего списка', async function () {
+test('Meibutsu: черновик по ONLY читается локально без закрытого API', async function () {
 	const result = await findTerms({ only: 'meibutsus:fixture', document: { ...fixtures.published, showArticle: false } });
-	assert.ok(result.requests.includes('/api/meibutsu/'));
+	assert.deepEqual(result.localReads, [{ collection: 'meibutsus', key: 'fixture' }]);
+	assert.ok(!result.requests.includes('/api/meibutsu/'));
 	assert.ok(!result.requests.includes('/api/meibutsu/articles'));
 	assert.equal(result.edits.length, 1);
 	assert.equal(result.edits[0].key, 'fixture');
