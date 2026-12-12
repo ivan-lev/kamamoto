@@ -19,7 +19,7 @@ MongoDB 8. База `DB_NAME`, аутентификация через `authSour
 | Маркер карты | `marker` → `markers` | `_id` | `/map` | `map/<image>` |
 | Партнёр | `partner` → `partners` | `_id` | главная / блоки | `partners/<logo>` |
 | Благодарственное письмо | `letter` → `letters` | `id: number` | `/thanksletters` | `letters/<name>.pdf`, `letters/<thumbnail>` |
-| Файл API | `file` → `files` | `id: number` | отдельной страницы нет | `files/<name>`, `files/<thumbnail>` |
+| Файл API | `file` → `files` | `id: number` | `/downloads`, `/documents` (поле `section`) | `files/<name>`, `files/<thumbnail>` при непустом превью |
 | Вариант комплектации | `complectation` → `complectations` | `name` (unique) | в карточке лота | — |
 | Пользователь админки | `user` → `users` | `email` (unique) | `/admin/login` | — |
 | Декоративный приём (WIP) | `feature` → `features` | `name` | не подключено | `features/<name>/...` (план) |
@@ -69,7 +69,8 @@ article: {
 - **term**: `id`, `title`, `kanji`, `romaji`, `image`, `definition` (HTML), `letter` (первая буква раздела словаря, задаётся вручную).
 - **marker**: `geocode [lat, lng]`, `title`, `kanji`, `romaji`, `info` (HTML), `image`, `isActive`, `groupName`.
 - **partner**: `title`, `link` (URL), `logo`, `isActive`.
-- **letter / file**: `id`, `name` (файл), `thumbnail`, `description`, `isActive`.
+- **letter**: `id`, `name` (файл), `thumbnail`, `description`, `isActive`.
+- **file**: те же базовые поля + `section` (`downloads` / `documents`, default `downloads`). API требует раздел при создании и обновлении. Для документов `thumbnail` может быть пустым: фронт использует иконку DOCX. Бэкенд собирает URL файлов из `static/files/`; семь исходных материалов и их описания перенесены из `front/public/files/` и статичных массивов в коллекцию `files`.
 - **complectation**: `name` (unique, латиница), `title` (русское название). Лоты хранят `name` строкой: используемый ключ нельзя переименовать или удалить (409), название `title` менять можно.
 - **user**: `email`, `password` (bcrypt, `select: false`).
 

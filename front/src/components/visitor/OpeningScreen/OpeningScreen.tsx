@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { PATHS } from '@/variables/variables';
 import './OpeningScreen.scss';
 
 interface Props {
@@ -17,7 +18,7 @@ export default function OpeningScreen({ setIsFirstRender }: Props) {
 	return (
 		<section className="opening-screen">
 			<div className="opening-screen__content">
-				<img className="opening-screen__img" src="/files/kamamoto-logo.svg" alt="Логотип" fetchPriority="high" loading="eager" />
+				<img className="opening-screen__img" src={ `${PATHS.STATIC_URL}/files/kamamoto-logo.svg` } alt="Логотип" fetchPriority="high" loading="eager" />
 			</div>
 		</section>
 	);

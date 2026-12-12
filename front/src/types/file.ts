@@ -5,3 +5,9 @@ export interface File {
 	description: string;
 	isActive: boolean;
 }
+
+export type FileSection = 'downloads' | 'documents';
+
+export interface DownloadFile extends File {
+	section: FileSection;
+}

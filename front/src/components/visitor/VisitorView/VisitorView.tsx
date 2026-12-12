@@ -10,8 +10,6 @@ import NotFound from '@/components/visitor/NotFound/NotFound';
 import ScrollToHash from '@/components/visitor/ScrollToHash/ScrollToHash';
 import ScrollToTopButton from '@/components/visitor/ScrollToTop/ScrollToTop';
 import { getVisitorStore } from '@/slices/visitor';
-import { documents } from '@/variables/documents';
-import { files } from '@/variables/files';
 
 const About = lazy(() => import('@/components/visitor/About/About'));
 const Articles = lazy(() => import('@/components/visitor/Articles/Articles'));
@@ -60,8 +58,8 @@ export default function VisitorView() {
 						<Route path="collection/:category/" element={ <Category /> } />
 						<Route path="collection/:category/:exhibit" element={ <ExhibitView /> } />
 						<Route path="contacts" element={ <Contacts /> } />
-						<Route path="documents" element={ <Files title="Шаблоны документов" files={ documents } /> } />
-						<Route path="downloads" element={ <Files title="Файлы для скачивания" files={ files } /> } />
+						<Route path="documents" element={ <Files title="Шаблоны документов" section="documents" /> } />
+						<Route path="downloads" element={ <Files title="Файлы для скачивания" section="downloads" /> } />
 						<Route path="exhibitions/" element={ <Exhibitions /> } />
 						<Route path="exhibitions/:exhId" element={ <Exhibition /> } />
 						<Route path="thanksletters" element={ <ThanksLetters /> } />

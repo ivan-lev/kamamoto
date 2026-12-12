@@ -94,6 +94,7 @@ mock.method(require('../dist/models/exhibit').default, 'exists', async ({ comple
 const app = express();
 app.use(express.json());
 app.use('/api', require('../dist/routes').default);
+app.get('/files/:filename', require('../dist/controllers/files').files.redirectLegacyFile);
 app.use(require('../dist/middlewares/error-handler-celebrate').default);
 app.use(require('../dist/middlewares/error-handler').default);
 
@@ -131,6 +132,8 @@ beforeEach(() => {
 			},
 		];
 	}
+	for (const file of stores.file)
+		file.section = 'downloads';
 	stores.complectation = [
 		{ name: 'old', title: 'Старое' },
 		{ name: 'other', title: 'Другое' },
@@ -258,4 +261,42 @@ test('Комплектация: конфликт имени — 409, непол�
 	assert.equal((await request('/complectation/old', 'PATCH', { name: 'other', title: 'Новое' })).status, 409);
 	assert.equal((await request('/complectation/old', 'PATCH', { name: 'new' })).status, 400);
 	assert.equal(stores.complectation[0].name, 'old');
+});
+
+test('Файлы: разделы фильтруются на бэкенде, скрытые документы не публикуются', async () => {
+	stores.file[1].section = 'documents';
+	stores.file[1].thumbnail = '';
+	assert.deepEqual((await request('/files?section=documents', 'GET', undefined, null)).data, []);
+	const admin = await request('/files?section=documents');
+	assert.equal(admin.data.length, 1);
+	assert.equal(admin.data[0].thumbnail, '');
+	stores.file[1].isActive = true;
+	const publicDocuments = await request('/files?section=documents', 'GET', undefined, null);
+	assert.equal(publicDocuments.data.length, 1);
+	assert.equal(publicDocuments.data[0].thumbnail, '');
+	const downloads = await request('/files?section=downloads', 'GET', undefined, null);
+	assert.equal(downloads.data.length, 1);
+	assert.equal(downloads.data[0].id, 1);
+	assert.equal((await request('/files?section=unknown')).status, 400);
+});
+
+test('Файлы: документы без превью допустимы, раздел обязателен; схема писем не меняется', async () => {
+	const data = {
+		...stores.file[0],
+		id: 3,
+		section: 'documents',
+		thumbnail: '',
+	};
+	assert.equal((await request('/files', 'POST', data)).status, 201);
+	const { section, ...withoutSection } = data;
+	assert.equal((await request('/files', 'POST', { ...withoutSection, id: 4 })).status, 400);
+	assert.equal((await request('/files', 'POST', { ...data, id: 4, section: 'unknown' })).status, 400);
+	assert.equal((await request('/files', 'POST', { ...data, id: 4, section: 'downloads' })).status, 400);
+	assert.equal((await request('/letters', 'POST', data)).status, 400);
+});
+
+test('Старые ссылки /files перенаправляются на статику бэкенда', async () => {
+	const response = await fetch(`${url.replace('/api', '')}/files/kamamoto-logo.png`, { redirect: 'manual' });
+	assert.equal(response.status, 301);
+	assert.equal(response.headers.get('location'), 'http://fixture:3000/static/files/kamamoto-logo.png');
 });

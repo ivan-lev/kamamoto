@@ -1,9 +1,17 @@
-import type { File } from '../types/file';
+import type { DownloadFile } from '../types/file';
 
 import { model, Schema } from 'mongoose';
+import { FILE_SECTIONS } from '../variables/files';
 
-const fileSchema = new Schema<File>(
+const fileSchema = new Schema<DownloadFile>(
 	{
+		section: {
+			type: String,
+			enum: Object.values(FILE_SECTIONS),
+			required: true,
+			default: FILE_SECTIONS.DOWNLOADS,
+		},
+
 		id: {
 			type: Number,
 			required: [true, 'Нужно указать id файла'],
@@ -17,7 +25,8 @@ const fileSchema = new Schema<File>(
 
 		thumbnail: {
 			type: String,
-			required: [true, 'Нужно указать название превью-файла'],
+			required(this: DownloadFile): boolean { return this.section === FILE_SECTIONS.DOWNLOADS; },
+			default: '',
 		},
 
 		description: {
@@ -33,4 +42,4 @@ const fileSchema = new Schema<File>(
 	{ versionKey: false },
 );
 
-export default model<File>('file', fileSchema);
+export default model<DownloadFile>('file', fileSchema);

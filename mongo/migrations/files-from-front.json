@@ -1,0 +1,90 @@
+{
+  "records": [
+    {
+      "id": 0,
+      "name": "kamamoto-logo.png",
+      "thumbnail": "kamamoto-logo.png",
+      "description": "Логотип в формате PNG с прозрачным фоном, разрешением 813х131 пикселя и весом 21 КБ. Удобен для размещения в интернете",
+      "isActive": true,
+      "section": "downloads"
+    },
+    {
+      "id": 1,
+      "name": "kamamoto-logo.svg",
+      "thumbnail": "kamamoto-logo.svg",
+      "description": "Логотип в формате SVG, весом 12 КБ. Масштабируемый векторный вариант для размещения на макетах для печати",
+      "isActive": true,
+      "section": "downloads"
+    },
+    {
+      "id": 2,
+      "name": "site-qr-code.png",
+      "thumbnail": "site-qr-code.png",
+      "description": "Qr-код в формате PNG, весом 120 КБ и разрешением 2277х2277 пикселей. Удобен для размещения в интернете",
+      "isActive": true,
+      "section": "downloads"
+    },
+    {
+      "id": 3,
+      "name": "site-qr-code.svg",
+      "thumbnail": "site-qr-code.svg",
+      "description": "Qr-код в формате SVG, весом 167 КБ. Масштабируемый векторный вариант для размещения на макетах для печати",
+      "isActive": true,
+      "section": "downloads"
+    },
+    {
+      "id": 4,
+      "name": "kamamoto-document.docx",
+      "thumbnail": "",
+      "description": "Шаблон акта приёма-передачи на хранение и использование предметов.",
+      "isActive": true,
+      "section": "documents"
+    },
+    {
+      "id": 5,
+      "name": "kamamoto-document-application.docx",
+      "thumbnail": "",
+      "description": "Шаблон приложения 1 (с описью лотов), прилагаемый к акту приёма-передачи, содержащий номер лота, его название, сохранность, комплектность и общую фотографию лота.",
+      "isActive": true,
+      "section": "documents"
+    },
+    {
+      "id": 6,
+      "name": "kamamoto-document-return.docx",
+      "thumbnail": "",
+      "description": "Шаблон акта возврата, оформляемый по возвращении предметов.",
+      "isActive": true,
+      "section": "documents"
+    }
+  ],
+  "assets": [
+    {
+      "name": "kamamoto-logo.png",
+      "sha256": "5d29ae91764016e1ed0a85a4f7fe66eb7a12085c55919349c67b0d8773a14b2b"
+    },
+    {
+      "name": "kamamoto-logo.svg",
+      "sha256": "59e56a257dcb9809f542ce4680eabc1d30165b371220111bb7825f23f7f9fe49"
+    },
+    {
+      "name": "site-qr-code.png",
+      "sha256": "a3093720a87331a6d74f8c9aed4556ce7f11731580976fa903e5cbe70fdedf7f"
+    },
+    {
+      "name": "site-qr-code.svg",
+      "sha256": "8c3263c8c97fab4f12fabc4d80373a93633293f4c94989c0f637b171ecb9c5b5"
+    },
+    {
+      "name": "kamamoto-document.docx",
+      "sha256": "04ef06f51b1b481251a7e6d1bd02136682a534ff13aef52a8c645aa0e236ea47"
+    },
+    {
+      "name": "kamamoto-document-application.docx",
+      "sha256": "699da2b47d16195a5b18427299cc7bf81748ab7d580f4b7ffc0f3a753d5d5c9f"
+    },
+    {
+      "name": "kamamoto-document-return.docx",
+      "sha256": "e6dcc6d06b78520179347a4a4d6f7de7169b59bdd4ea3412c221623629a57872"
+    }
+  ]
+}
