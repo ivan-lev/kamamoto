@@ -23,8 +23,8 @@ async function createComplectation(token: string, complectation: Complectation):
 	return checkResponseStatus(response);
 }
 
-async function updateComplectation(token: string, complectation: Complectation): Promise<Complectation> {
-	const response = await fetch(`${BASE_API_URL}/${COMPLECTATION}/${complectation.name}`, {
+async function updateComplectation(token: string, originalName: string, complectation: Complectation): Promise<Complectation> {
+	const response = await fetch(`${BASE_API_URL}/${COMPLECTATION}/${encodeURIComponent(originalName)}`, {
 		method: 'PATCH',
 		headers: {
 			'Authorization': `Bearer ${token}`,
@@ -35,8 +35,8 @@ async function updateComplectation(token: string, complectation: Complectation):
 	return checkResponseStatus(response);
 }
 
-async function deleteComplectation(token: string, complectationName: string): Promise<Complectation> {
-	const response = await fetch(`${BASE_API_URL}/${COMPLECTATION}/${complectationName}`, {
+async function deleteComplectation(token: string, complectationName: string): Promise<Pick<Complectation, 'name'>> {
+	const response = await fetch(`${BASE_API_URL}/${COMPLECTATION}/${encodeURIComponent(complectationName)}`, {
 		method: 'DELETE',
 		headers: {
 			'Authorization': `Bearer ${token}`,

@@ -1,4 +1,4 @@
-import type { ChangeEvent } from 'react';
+import type { ChangeEvent, SubmitEvent } from 'react';
 import type { Complectation } from '@/types/compleactation';
 import { useEffect, useState } from 'react';
 import Preloader from '@/components/shared/Preloader/Preloader';
@@ -15,6 +15,7 @@ export default function Compleactation() {
 	const [isFormDisabled, setIsFormDisabled] = useState<boolean>(false);
 	const [saveMessage, setSaveMessage] = useState<string>('');
 	const [complectations, setComplectations] = useState<Complectation[]>([]);
+	const [originalName, setOriginalName] = useState('');
 	const [isDataEdited, setIsDataEdited] = useState<boolean>(false);
 	const [formData, setFormData] = useState<Complectation>(initialData);
 
@@ -33,7 +34,7 @@ export default function Compleactation() {
 		fetchComplectations();
 	}, []);
 
-	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+	function handleChange(event: ChangeEvent<HTMLInputElement>) {
 		const { name, value } = event.target;
 		setFormData({ ...formData, [name]: value });
 	};
@@ -47,6 +48,7 @@ export default function Compleactation() {
 		try {
 			const response: Complectation = await api.complectation.createComplectation(token, formData);
 			setComplectations([...complectations, response]);
+			handleCancelEdit();
 			setSaveMessage('Новая комплектация в базе');
 		}
 		catch (error) {
@@ -58,7 +60,7 @@ export default function Compleactation() {
 	}
 
 	function handleEdit(complectation: Complectation) {
-		console.warn(complectation);
+		setOriginalName(complectation.name);
 		setIsDataEdited(true);
 		setFormData(complectation);
 	};
@@ -66,6 +68,7 @@ export default function Compleactation() {
 	function handleCancelEdit() {
 		setFormData(initialData);
 		setIsDataEdited(false);
+		setOriginalName('');
 	};
 
 	async function handleUpdate(complectation: Complectation) {
@@ -75,10 +78,11 @@ export default function Compleactation() {
 
 		setIsFormDisabled(true);
 		try {
-			const response: Complectation = await api.complectation.updateComplectation(token, complectation);
-			setComplectations(complectations.map(item => item.name !== response.name
+			const response: Complectation = await api.complectation.updateComplectation(token, originalName, complectation);
+			setComplectations(complectations.map(item => item.name !== originalName
 				? item
 				: response));
+			handleCancelEdit();
 			setSaveMessage('Комплектация обновлена');
 		}
 		catch (error) {
@@ -96,9 +100,10 @@ export default function Compleactation() {
 
 		setIsFormDisabled(true);
 		try {
-			const response: Complectation = await api.complectation.deleteComplectation(token, complectationName);
+			const response = await api.complectation.deleteComplectation(token, complectationName);
 			setComplectations(complectations.filter(complectation => complectation.name !== response.name));
-			setSaveMessage('Комплектация обновлена');
+			handleCancelEdit();
+			setSaveMessage('Комплектация удалена');
 		}
 		catch (error) {
 			setSaveMessage(getErrorMessage(error));
@@ -106,6 +111,14 @@ export default function Compleactation() {
 		finally {
 			setIsFormDisabled(false);
 		}
+	}
+
+	async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+		event.preventDefault();
+		if (isDataEdited)
+			await handleUpdate(formData);
+		else
+			await handleCreateComplectation();
 	}
 
 	return (
@@ -144,12 +157,12 @@ export default function Compleactation() {
 							}) }
 						</div>
 
-						<form className="form">
+						<form className="form" onSubmit={ handleSubmit }>
 							<fieldset className="form__fieldset" disabled={ isFormDisabled }>
 								<legend className="form__legend">
 									{ !isDataEdited
-										? 'Добавить комлектацию'
-										: 'Редактировать данные партнёра' }
+										? 'Добавить комплектацию'
+										: 'Редактировать комплектацию' }
 								</legend>
 
 								<div className="form__grid">
@@ -162,6 +175,7 @@ export default function Compleactation() {
 											type="text"
 											name="name"
 											placeholder="поле name"
+											required
 											value={ formData.name }
 											onChange={ handleChange }
 										/>
@@ -176,6 +190,7 @@ export default function Compleactation() {
 											type="text"
 											name="title"
 											placeholder="поле title"
+											required
 											value={ formData.title }
 											onChange={ handleChange }
 										/>
@@ -196,7 +211,6 @@ export default function Compleactation() {
 													<button
 														className="button"
 														type="submit"
-														onClick={ handleCreateComplectation }
 													>
 														Создать
 													</button>
@@ -215,14 +229,13 @@ export default function Compleactation() {
 
 													<button
 														className="button"
-														type="button"
-														onClick={ () => handleUpdate(formData) }
+														type="submit"
 														disabled={ isFormDisabled }
 													>
 														Сохранить
 													</button>
 
-													<button className="button" type="button" onClick={ () => handleDelete(formData.name) }>
+													<button className="button" type="button" onClick={ () => handleDelete(originalName) }>
 														Удалить
 													</button>
 												</>
