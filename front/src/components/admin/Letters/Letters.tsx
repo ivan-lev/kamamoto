@@ -134,8 +134,8 @@ export default function Letters() {
 			{ showPreloader
 				? <Preloader />
 				: (
-					<div inert={ isFormDisabled }>
-						<div className="table">
+					<>
+						<div className="table" inert={ isFormDisabled }>
 							<div className="table__row">
 								<span className="table__cell">ID</span>
 								<span className="table__cell table__cell--span-9">Описание</span>
@@ -153,7 +153,8 @@ export default function Letters() {
 								</div>
 							)) }
 						</div>
-						<form className="form" onSubmit={ handleSubmit }>
+
+						<form className="form" onSubmit={ handleSubmit } inert={ isFormDisabled }>
 							<fieldset className="form__fieldset" disabled={ isFormDisabled }>
 								<legend className="form__legend">{ isEditing ? 'Редактировать письмо' : 'Добавить письмо' }</legend>
 								<div className="form__grid">
@@ -161,7 +162,7 @@ export default function Letters() {
 										<span>ID</span>
 										<input className="input" type="number" name="id" min="0" step="1" required disabled={ isEditing } value={ letter.id } onChange={ handleChange } />
 									</label>
-									<label className="form__row form__row-6">
+									<label className="form__row form__row-1">
 										<span>На сайте</span>
 										<input type="checkbox" checked={ letter.isActive } onChange={ event => setLetter({ ...letter, isActive: event.target.checked }) } />
 									</label>
@@ -186,7 +187,7 @@ export default function Letters() {
 								</div>
 							</fieldset>
 						</form>
-					</div>
+					</>
 				) }
 		</>
 	);
