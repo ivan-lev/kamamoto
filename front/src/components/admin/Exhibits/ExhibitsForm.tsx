@@ -159,6 +159,10 @@ export default function ExhibitsForm({ closeModal }: Props) {
 	}, [saveMessage]);
 
 	useEffect(() => {
+		const token = storage.get<string>(STORAGE_KEYS.TOKEN);
+		if (!token)
+			return;
+
 		// справочники для выпадающих списков: грузим только те, которых ещё нет в сторе
 		async function load<T>(request: Promise<T>, onLoad: (data: T) => void) {
 			try {
@@ -170,10 +174,10 @@ export default function ExhibitsForm({ closeModal }: Props) {
 		}
 
 		if (categories.length === 0)
-			load(api.categories.getCategories(true), categories => dispatch(setCategories(categories)));
+			load(api.categories.getCategories(token), categories => dispatch(setCategories(categories)));
 
 		if (styles.length === 0)
-			load(api.ceramicStyles.getCeramicStyles(true), styles => dispatch(setCeramicStyles(styles)));
+			load(api.ceramicStyles.getCeramicStyles(token), styles => dispatch(setCeramicStyles(styles)));
 
 		if (complectations.length === 0) {
 			load(api.complectation.getComplections(), complectations =>
@@ -181,7 +185,7 @@ export default function ExhibitsForm({ closeModal }: Props) {
 		}
 
 		if (pottersList.length === 0) {
-			load(api.potters.getPotters(), (potters: Potter[]) =>
+			load(api.potters.getPotters(token), (potters: Potter[]) =>
 				dispatch(setPotters(potters.toSorted((a, b) => a.name.localeCompare(b.name)))));
 		}
 	}, [

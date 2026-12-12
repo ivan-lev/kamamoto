@@ -47,9 +47,9 @@ export default function CeramicStyles() {
 		if (!token)
 			return;
 
-		async function fetchCeramicStyles() {
+		async function fetchCeramicStyles(token: string) {
 			try {
-				dispatch(setCeramicStyles(await api.ceramicStyles.getCeramicStyles(true)));
+				dispatch(setCeramicStyles(await api.ceramicStyles.getCeramicStyles(token)));
 				setShowPreloader(false);
 			}
 			catch (error) {
@@ -57,7 +57,7 @@ export default function CeramicStyles() {
 			}
 		}
 
-		fetchCeramicStyles();
+		fetchCeramicStyles(token);
 	}, [dispatch]);
 
 	return (

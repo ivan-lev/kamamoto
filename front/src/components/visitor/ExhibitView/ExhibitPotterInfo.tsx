@@ -1,10 +1,10 @@
-import type { Potter } from '@/types/potter';
+import type { ExhibitPotter } from '@/types/potter';
 import parse from 'html-react-parser';
 import Picture from '@/components/visitor/Picture/Picture';
 import { htmlParserOptions } from '@/variables/htmlParserOptions';
 
 interface Props {
-	potter: Potter;
+	potter: ExhibitPotter;
 }
 
 export default function ExhibitPotterInfo({ potter }: Props) {

@@ -15,12 +15,12 @@ async function getExhibitsByCategory(category: string): Promise<DisplayListItem[
 	return checkResponseStatus(response);
 }
 
-async function getCategories(isAdmin = false): Promise<Category[]> {
+async function getCategories(token?: string): Promise<Category[]> {
 	const response = await fetch(`${BASE_API_URL}/${CATEGORIES}/`, {
 		method: 'GET',
-		headers: {
-			'is-admin': isAdmin ? 'true' : 'false',
-		},
+		headers: token
+			? { Authorization: `Bearer ${token}` }
+			: {},
 	});
 	return checkResponseStatus(response);
 }

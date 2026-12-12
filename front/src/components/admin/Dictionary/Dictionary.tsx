@@ -9,6 +9,8 @@ import Preloader from '@/components/shared/Preloader/Preloader';
 import Seo from '@/components/visitor/Seo/Seo';
 import { clearTermForm, setIsExistingTermEdited, setTerms, setTermToEdit } from '@/slices/admin/dictionary';
 import { api } from '@/utils/api/api';
+import { storage } from '@/utils/storage';
+import { STORAGE_KEYS } from '@/variables/variables';
 
 export default function Dictionary() {
 	const dispatch = useDispatch();
@@ -50,9 +52,13 @@ export default function Dictionary() {
 	};
 
 	useEffect(() => {
-		async function fetchTerms() {
+		const token = storage.get<string>(STORAGE_KEYS.TOKEN);
+		if (!token)
+			return;
+
+		async function fetchTerms(token: string) {
 			try {
-				const sections = await api.terms.getTerms(true);
+				const sections = await api.terms.getTerms(token);
 				dispatch(setTerms(sections.flatMap(section => section.terms)));
 				setShowPreloader(false);
 			}
@@ -61,7 +67,7 @@ export default function Dictionary() {
 			}
 		}
 
-		fetchTerms();
+		fetchTerms(token);
 	}, [dispatch]);
 
 	return (

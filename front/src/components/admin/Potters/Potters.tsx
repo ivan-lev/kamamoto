@@ -50,9 +50,9 @@ export default function Potters() {
 		if (!token)
 			return;
 
-		async function fetchPotters() {
+		async function fetchPotters(token: string) {
 			try {
-				dispatch(setPotters(await api.potters.getPotters()));
+				dispatch(setPotters(await api.potters.getPotters(token)));
 				setShowPreloader(false);
 			}
 			catch (error) {
@@ -60,7 +60,7 @@ export default function Potters() {
 			}
 		}
 
-		fetchPotters();
+		fetchPotters(token);
 	}, [dispatch]);
 
 	return (

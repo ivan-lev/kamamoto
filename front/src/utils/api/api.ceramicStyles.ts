@@ -9,12 +9,10 @@ const {
 	ARTICLES,
 } = PATHS;
 
-async function getCeramicStyles(isAdmin = false): Promise<CeramicStyle[]> {
+async function getCeramicStyles(token: string): Promise<CeramicStyle[]> {
 	const response = await fetch(`${BASE_API_URL}/${CERAMIC_STYLES}/`, {
 		method: 'GET',
-		headers: {
-			'is-admin': isAdmin ? 'true' : 'false',
-		},
+		headers: { Authorization: `Bearer ${token}` },
 	});
 	return checkResponseStatus(response);
 }

@@ -6,12 +6,12 @@ const { BASE_API_URL } = PATHS;
 
 // Разделы «Полезное» (выставки и сообщества) устроены одинаково, отличается только путь:
 // /api/japanese-exhibitions, /api/japanese-societies
-async function getJapaneseOrganisations(section: JapaneseOrganisationSection, isAdmin = false): Promise<JapaneseOrganisation[]> {
+async function getJapaneseOrganisations(section: JapaneseOrganisationSection, token?: string): Promise<JapaneseOrganisation[]> {
 	const response = await fetch(`${BASE_API_URL}/${section}/`, {
 		method: 'GET',
-		headers: {
-			'is-admin': isAdmin ? 'true' : 'false',
-		},
+		headers: token
+			? { Authorization: `Bearer ${token}` }
+			: {},
 	});
 	return checkResponseStatus(response);
 }

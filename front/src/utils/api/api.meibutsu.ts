@@ -8,9 +8,10 @@ const {
 } = PATHS;
 
 // Список для админки: сырые имена файлов, включая неопубликованные
-async function getMeibutsu(): Promise<Meibutsu[]> {
+async function getMeibutsu(token: string): Promise<Meibutsu[]> {
 	const response = await fetch(`${BASE_API_URL}/${MEIBUTSU}/`, {
 		method: 'GET',
+		headers: { Authorization: `Bearer ${token}` },
 	});
 	return checkResponseStatus(response);
 }

@@ -61,9 +61,9 @@ export default function JapaneseOrganisations({ section }: Props) {
 		if (!token)
 			return;
 
-		async function fetchOrganisations() {
+		async function fetchOrganisations(token: string) {
 			try {
-				const organisations: JapaneseOrganisation[] = await api.japaneseOrganisations.getJapaneseOrganisations(section, true);
+				const organisations: JapaneseOrganisation[] = await api.japaneseOrganisations.getJapaneseOrganisations(section, token);
 				dispatch(setJapaneseOrganisations(organisations));
 				setShowPreloader(false);
 			}
@@ -72,7 +72,7 @@ export default function JapaneseOrganisations({ section }: Props) {
 			}
 		}
 
-		fetchOrganisations();
+		fetchOrganisations(token);
 	}, [dispatch, section]);
 
 	return (

@@ -62,6 +62,10 @@ export const STORAGE_KEYS = Object.freeze({
 	IS_LOGGED_IN: 'kmmtlgn',
 });
 
+export const AUTH_EVENTS = Object.freeze({
+	UNAUTHORIZED: 'kamamoto:unauthorized',
+});
+
 export const DESCRIPTION_DUMMY = '<p>Описание в процессе подготовки</p>';
 
 export const SITE_VERSION = '2.5.4';

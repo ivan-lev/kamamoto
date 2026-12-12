@@ -9,19 +9,8 @@ import { PATHS } from '../variables/paths';
 const { FEATURES, STATIC_URL } = PATHS;
 
 async function getFeatures(req: Request, res: Response, next: NextFunction) {
-	const isAdmin = req.headers['is-admin'];
-
 	try {
 		const features = await FeatureModel.find({}, '-_id').lean<Feature[]>();
-
-		if (isAdmin === 'false') {
-			features.forEach((feature) => {
-				const { thumbnail } = feature;
-				const pathToFeatureFolder = `${STATIC_URL}/${FEATURES}/${feature.name}`;
-				if (thumbnail)
-					feature.thumbnail = `${pathToFeatureFolder}/${thumbnail}`;
-			});
-		}
 
 		res.send(features.sort((a, b) => a.title.localeCompare(b.title)));
 	}

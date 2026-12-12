@@ -49,9 +49,9 @@ export default function Meibutsu() {
 		if (!token)
 			return;
 
-		async function fetchMeibutsu() {
+		async function fetchMeibutsu(token: string) {
 			try {
-				dispatch(setMeibutsu(await api.meibutsu.getMeibutsu()));
+				dispatch(setMeibutsu(await api.meibutsu.getMeibutsu(token)));
 				setShowPreloader(false);
 			}
 			catch (error) {
@@ -59,7 +59,7 @@ export default function Meibutsu() {
 			}
 		}
 
-		fetchMeibutsu();
+		fetchMeibutsu(token);
 	}, [dispatch]);
 
 	return (

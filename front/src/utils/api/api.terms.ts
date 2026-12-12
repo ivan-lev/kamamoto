@@ -7,12 +7,12 @@ const {
 	TERMS,
 } = PATHS;
 
-async function getTerms(isAdmin = false): Promise<DictionarySection[]> {
+async function getTerms(token?: string): Promise<DictionarySection[]> {
 	const response = await fetch(`${BASE_API_URL}/${TERMS}/`, {
 		method: 'GET',
-		headers: {
-			'is-admin': isAdmin ? 'true' : 'false',
-		},
+		headers: token
+			? { Authorization: `Bearer ${token}` }
+			: {},
 	});
 	return checkResponseStatus(response);
 }

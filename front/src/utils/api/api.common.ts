@@ -1,4 +1,4 @@
-import { ERROR_MESSAGES } from '@/variables/variables';
+import { AUTH_EVENTS, ERROR_MESSAGES } from '@/variables/variables';
 
 export class ApiError extends Error {
 	constructor(message: string, public status: number) {
@@ -28,6 +28,10 @@ export async function checkResponseStatus<T = unknown>(response: Response): Prom
 	const data: unknown = await response.json().catch(() => null);
 
 	if (!response.ok) {
+		// Админка сбрасывает просроченный вход при любом запросе, а не только при открытии layout.
+		if (response.status === 401)
+			window.dispatchEvent(new Event(AUTH_EVENTS.UNAUTHORIZED));
+
 		const message = getResponseMessage(data) ?? `Ошибка ${response.status}`;
 		console.error(message);
 		throw new ApiError(message, response.status);

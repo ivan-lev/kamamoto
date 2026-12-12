@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { Exhibit as ExhibitType } from '../types/exhibit';
-import type { Potter as IPotter } from '../types/potter';
+import type { ExhibitPotter } from '../types/potter';
 import type { Style as IStyle } from '../types/style';
 import { NotFoundError } from '../errors/not-found-error';
 import { handleMongooseError } from '../middlewares//error-handler-mongoose';
@@ -35,9 +35,10 @@ async function findExhibitById(req: Request, res: Response, next: NextFunction) 
 	const id = Number(req.params.id);
 	try {
 		const exhibit = await Exhibit.findOne({ id }, '-_id')
-			.populate<{ style: IStyle; potter: IPotter }>([
+			.populate<{ style: IStyle; potter: ExhibitPotter }>([
 				{ path: 'style', select: '-_id name title description mapImage showArticle' },
-				{ path: 'potter', select: '-_id' },
+				// В карточке лота нужна биография, но не текст статьи, включая неопубликованный.
+				{ path: 'potter', select: '-_id id name japaneseName lifeDates photo info isLNT showArticle' },
 			])
 			.lean()
 			.orFail();

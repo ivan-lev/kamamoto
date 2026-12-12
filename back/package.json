@@ -4,6 +4,7 @@
   "description": "backend with api for kamamoto site",
   "main": "index.js",
   "scripts": {
+    "test": "npm run build && node --test tests/*.test.cjs",
     "lint": "npx eslint .",
     "start": "node dist/app.js",
     "dev": "nodemon",

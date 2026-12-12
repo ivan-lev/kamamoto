@@ -8,12 +8,10 @@ const {
 	POTTERS,
 } = PATHS;
 
-async function getPotters(isAdmin = false): Promise<Potter[]> {
+async function getPotters(token: string): Promise<Potter[]> {
 	const response = await fetch(`${BASE_API_URL}/${POTTERS}/`, {
 		method: 'GET',
-		headers: {
-			'is-admin': isAdmin ? 'true' : 'false',
-		},
+		headers: { Authorization: `Bearer ${token}` },
 	});
 	return checkResponseStatus(response);
 }

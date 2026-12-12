@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import type { AuthRequest } from '../types/auth';
 import type { Term as ITerm } from '../types/term';
 import { handleMongooseError } from '../middlewares//error-handler-mongoose';
 import Term from '../models/term';
@@ -19,8 +20,8 @@ function withImagePath(term: ITerm, isAdmin: boolean) {
 	};
 }
 
-async function getTerms(req: Request, res: Response, next: NextFunction) {
-	const isAdmin = req.headers['is-admin'] === 'true';
+async function getTerms(req: AuthRequest, res: Response, next: NextFunction) {
+	const isAdmin = Boolean(req.user);
 
 	try {
 		const terms = await Term.find({}).select({ _id: 0 }).lean<ITerm[]>();

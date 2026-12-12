@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import type { AuthRequest } from '../types/auth';
 import type { Category as CategoryType } from '../types/category';
 import type { Exhibit as ExhibitType } from '../types/exhibit';
 import { ConflictError } from '../errors/conflict-error';
@@ -10,10 +11,8 @@ import { PATHS } from '../variables/paths';
 
 const { STATIC_URL, CATEGORIES, EXHIBITS } = PATHS;
 
-async function getCategories(req: Request, res: Response, next: NextFunction): Promise<void> {
-	// check if request was made from admin panel
-	// and return thumb in appropriate format below
-	const isAdmin = req.headers['is-admin'];
+async function getCategories(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
+	const isAdmin = Boolean(req.user);
 	try {
 		const categories = await Category.find({}).select({ _id: 0 });
 		const result = categories.map((cat: CategoryType) => {
@@ -22,7 +21,7 @@ async function getCategories(req: Request, res: Response, next: NextFunction): P
 			return {
 				name,
 				title,
-				thumbnail: isAdmin === 'true'
+				thumbnail: isAdmin
 					? cat.thumbnail
 					: thumbnailPath,
 			};

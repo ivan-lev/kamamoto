@@ -1,4 +1,4 @@
-import type { Potter } from '@/types/potter';
+import type { ExhibitPotter } from '@/types/potter';
 import { defaultPotter } from '@/types/potter';
 
 export type Seasons = 'весна' | 'лето' | 'осень' | 'зима';
@@ -21,7 +21,7 @@ export interface ExhibitVisitor {
 	images: string[];
 	description?: string;
 
-	potter: Potter;
+	potter: ExhibitPotter;
 
 	additionalImages: string[];
 	additionalDescription?: string;

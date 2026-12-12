@@ -1,10 +1,11 @@
 import { Router } from 'express';
 import { ceramicStyle } from '../controllers/ceramicStyles';
+import { requireAuth } from '../middlewares/auth';
 import { ceramicStyleValidator } from '../middlewares/validators/ceramicStyleValidators';
 
 const categoryRouter = Router();
 
-categoryRouter.get('/', ceramicStyle.getCeramicStyles);
+categoryRouter.get('/', requireAuth, ceramicStyle.getCeramicStyles);
 categoryRouter.get('/articles', ceramicStyle.getCeramicStylesArticlesList);
 categoryRouter.get('/:style', ceramicStyle.getCeramicStylesArticle);
 categoryRouter.post('/', ceramicStyleValidator, ceramicStyle.createCeramicStyle);

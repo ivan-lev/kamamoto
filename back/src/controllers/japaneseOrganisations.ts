@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { Model } from 'mongoose';
+import type { AuthRequest } from '../types/auth';
 import type { JapaneseOrganisation } from '../types/japaneseOrganisation';
 import { handleMongooseError } from '../middlewares//error-handler-mongoose';
 import { removeImage } from '../utils/images';
@@ -19,8 +20,8 @@ export interface JapaneseOrganisationSection {
 // различается только модель и папка с картинками
 export function createJapaneseOrganisations({ model, target }: JapaneseOrganisationSection) {
 	// Админке — сырые имена файлов, включая неопубликованные; сайту — URL и только опубликованные
-	async function getJapaneseOrganisations(req: Request, res: Response, next: NextFunction) {
-		const isAdmin = req.headers['is-admin'] === 'true';
+	async function getJapaneseOrganisations(req: AuthRequest, res: Response, next: NextFunction) {
+		const isAdmin = Boolean(req.user);
 
 		try {
 			const items = await model.find(isAdmin

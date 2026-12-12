@@ -5,30 +5,25 @@
 
 ## Общие правила
 
-- **Авторизация**: `GET` открыт всем, кроме `GET /users/`, `/exhibits/` и `/maps/` — им нужен токен (`requireAuth`). `GET /exhibitions/` и `/partners/` работают и с токеном, и без (`optionalAuth`): ответ зависит от того, пришёл ли валидный токен, битый токен → 401. `POST`/`PATCH`/`DELETE` требуют `Authorization: Bearer <jwt>`. Если токена нет или он неверный → `401 { message: 'Необходима авторизация' }`.
+- **Авторизация**: `requireAuth` защищает `GET /users/`, `/exhibits/`, `/maps/`, `/ceramic-styles/`, `/potters/`, `/meibutsu/`. `optionalAuth` на общих списках `/exhibitions/`, `/partners/`, `/categories/`, `/terms/`, `/japanese-exhibitions/`, `/japanese-societies/` выбирает ответ по наличию валидного JWT. Неверный или просроченный токен на этих запросах → 401. Списки опубликованных статей и отдельные опубликованные статьи остаются публичными. `POST`/`PATCH`/`DELETE` требуют `Authorization: Bearer <jwt>`. Отказ авторизации → `401 { message: 'Необходима авторизация' }`.
 - **Ошибки** всегда приходят в виде `{ message: string }`. 400 — ошибка валидации (celebrate или Mongoose), 404, 409 — дубликат уникального поля, 500 — `DEFAULT_MESSAGE`.
 - **Лишние поля в body** → 400 (Joi `keys()` запрещает неизвестные ключи). Там, где у роута нет валидатора body, в модель уходит всё подряд, но Mongoose отбрасывает поля, которых нет в схеме.
 - Неизвестный путь под `/api` → `404 { message: 'Страница не найдена' }`. `GET` на любой путь вне `/api` и `/static` — не API: бэк отдаёт HTML страницы сайта — со статусом 404, если такой страницы или записи нет (см. [back/AGENTS.md](../../back/AGENTS.md#html-страниц-и-мета-теги)).
 - `_id` из ответов обычно вырезается. Исключения: партнёры, маркеры (`GET /maps/`) и ответы `create*`, где отправляется созданный документ целиком.
 
-## Заголовок `is-admin`
+## Авторизация и формат файлов
 
-Определяет, что лежит в полях с файлами: сырое имя (для форм админки) или готовый URL (для сайта). Заголовок может прислать кто угодно, поэтому он выбирает **только формат**, а не то, какие записи отдавать. **Контроллеры проверяют заголовок по-разному:**
+JWT проверяется на бэкенде при каждом административном запросе, адрес `/admin` сам по себе прав не даёт.
 
-| Эндпоинт | Сырые имена, когда | URL, когда |
+| Эндпоинт | Без токена | С валидным токеном |
 |---|---|---|
-| `GET /categories/` | `is-admin: true` | иначе (в том числе без заголовка) |
-| `GET /partners/` | заголовок не используется: с токеном | без токена |
-| `GET /terms/` | `is-admin: true` | иначе |
-| `GET /ceramic-styles/` | иначе (в том числе без заголовка!) | `is-admin: false` |
-| `GET /exhibitions/` | заголовок не используется: с токеном | без токена |
-| `GET /potters/` | всегда | никогда |
-| `GET /meibutsu/` | всегда | никогда |
-| `GET /japanese-exhibitions/` | `is-admin: true` | иначе |
-| `GET /japanese-societies/` | `is-admin: true` | иначе |
-| `GET /exhibits/` (только с токеном) | всегда | никогда |
+| `GET /ceramic-styles/`, `/potters/`, `/meibutsu/`, `/exhibits/` | 401 | все записи, сырые имена файлов |
+| `GET /categories/`, `/terms/` | публичные записи, URL файлов | те же записи, сырые имена файлов |
+| `GET /japanese-exhibitions/`, `/japanese-societies/` | только `showArticle: true`, URL | все записи, сырые имена файлов |
+| `GET /partners/` | только активные, URL | все записи, сырые имена файлов |
+| `GET /exhibitions/` | публичный формат, у неактивных только карточка | все записи, сырые имена файлов |
 
-Фронтовые `api.*.getX(isAdmin = false)` всегда отправляют заголовок явно (`'true'` или `'false'`), так что на практике всё работает. В новом коде использовать форму `req.headers['is-admin'] === 'true'`.
+На `optionalAuth` неверный токен возвращает 401, а не публичный ответ. На фронте административные запросы передают `token`, публичные — без него; 401 сбрасывает вход в смонтированной админке. Полный текст статьи гончара не включается во вложенный объект в лоте. Файлы `/static/` остаются публичными.
 
 ---
 
@@ -46,7 +41,7 @@
 | Метод | Путь | Валидатор | Ответ |
 |---|---|---|---|
 | GET | `/` | `requireAuth` | **все** лоты, включая неактивные, сырые имена файлов, сортировка по `id`. Без токена → 401. `category: {title,name}`, `style: {title,name}`, `potter: {id,name}` |
-| GET | `/:id` | `id` число ≥ 0 | один **активный** лот (неактивный → 404). Картинки → URL; `complectation` → массив `title`; `style` с `description, mapImage (URL), showArticle`; `potter` целиком, `photo` → URL |
+| GET | `/:id` | `id` число ≥ 0 | один **активный** лот (неактивный → 404). Картинки → URL; `complectation` → массив `title`; `style` с `description, mapImage (URL), showArticle`; `potter` только `id, name, japaneseName, lifeDates, photo (URL), info, isLNT, showArticle`, без `article` |
 | POST | `/` | `exhibitValidator` | 201, созданный лот (populate как в GET /) |
 | PATCH | `/:id` | `exhibitValidator` (без проверки params) | 201, обновлённый лот |
 | DELETE | `/:id` | `id` число | удалённый документ |
@@ -58,7 +53,7 @@ Body лота: `category`, `style`, `potter` передаются **строка
 
 | Метод | Путь | Валидатор | Ответ |
 |---|---|---|---|
-| GET | `/` | — | `[{ name, title, thumbnail }]` (про `is-admin` — см. выше) |
+| GET | `/` | `optionalAuth` | `[{ name, title, thumbnail }]`: без токена URL, с токеном имена файлов |
 | GET | `/:name` | — | карточки активных лотов категории: `[{ link: '<id>', title, thumbnail: URL }]`. Если категории нет → 404 |
 | POST | `/` | `categoryValidator`: `name` `[a-z]+`, `title` `[а-я]+`, `thumbnail` `*.jpg/webp` (все обязательны) | 201, созданная категория. `name` занят → 409 |
 | PATCH | `/:name` | `categoryUpdateValidator`: params `name` + тот же body, что у POST | обновлённая категория без `_id`. Админка `name` не меняет: это адрес страницы и папка с og |
@@ -68,7 +63,7 @@ Body лота: `category`, `style`, `potter` передаются **строка
 
 | Метод | Путь | Валидатор | Ответ |
 |---|---|---|---|
-| GET | `/` | — | все стили (без `_id`), сортировка по `title` |
+| GET | `/` | `requireAuth` | все стили (без `_id`), включая черновики, сырые имена файлов, сортировка по `title` |
 | GET | `/articles` | — | `[{ name, title, thumbnail: URL }]` для `showArticle: true` |
 | GET | `/:style` | — | `{ title, name, article }`, локальные слайды → URL. Нет стиля или `showArticle: false` → 404 **с пустым телом** |
 | POST | `/` | `ceramicStyleValidator` | 201, стиль без `_id` |
@@ -82,7 +77,7 @@ Body лота: `category`, `style`, `potter` передаются **строка
 
 | Метод | Путь | Валидатор | Ответ |
 |---|---|---|---|
-| GET | `/` | — | все гончары, сырые имена, сортировка по `name` |
+| GET | `/` | `requireAuth` | все гончары, включая черновики, сырые имена, сортировка по `name` |
 | GET | `/lnt` | — | `[{ thumbnail: URL фото, title: name, link: '/lnt-potters/<id>' }]` для `showArticle && isLNT` |
 | GET | `/:id` | `id` строка | полный документ гончара, слайды → URL. `showArticle: false` → 404 с пустым телом. `photo` здесь **не** превращается в URL |
 | POST | `/` | `potterValidator` (`id`, `name` ≥ 6) | 201 |
@@ -95,7 +90,7 @@ Body лота: `category`, `style`, `potter` передаются **строка
 
 | Метод | Путь | Валидатор | Ответ |
 |---|---|---|---|
-| GET | `/` | — | все записи, сырые имена файлов (для админки), сортировка по `name` |
+| GET | `/` | `requireAuth` | все записи, включая черновики, сырые имена файлов (для админки), сортировка по `name` |
 | GET | `/articles` | — | `[{ id, name, photo: URL }]` для `showArticle: true` (карточки списка `/meibutsu/`) |
 | GET | `/:id` | `id` строка | полный документ, `photo` и слайды → URL. `showArticle: false` или нет записи → 404 **с пустым телом** |
 | POST | `/` | `meibutsuValidator` | 201, созданная запись без `_id` |
@@ -109,7 +104,7 @@ Body лота: `category`, `style`, `potter` передаются **строка
 
 | Метод | Путь | Валидатор | Ответ |
 |---|---|---|---|
-| GET | `/` | `is-admin` | админке — все записи с сырыми именами картинок; сайту — только `showArticle: true`, `image` → URL |
+| GET | `/` | `optionalAuth` | с JWT — все записи с сырыми именами картинок; без — только `showArticle: true`, `image` → URL |
 | POST | `/` | `japaneseOrganisationValidator` | 201, созданная запись без `_id` |
 | PATCH | `/:id` | `japaneseOrganisationValidator` | 200, запись без `_id`; заменённая картинка удаляется с диска |
 | DELETE | `/:id` | `japaneseOrganisationValidator` (params) | 200, удалённая запись без `_id`, картинка удаляется с диска |
@@ -144,7 +139,7 @@ Body лота: `category`, `style`, `potter` передаются **строка
 
 | Метод | Путь | Валидатор | Ответ |
 |---|---|---|---|
-| GET | `/` | — | `[{ letter, terms: Term[] }]`, сортировка по-русски и по букве, и по названию |
+| GET | `/` | `optionalAuth` | `[{ letter, terms: Term[] }]`, сортировка по-русски и по букве, и по названию; без токена картинки → URL, с JWT — сырые имена |
 | POST | `/` | `termValidator` | 201 |
 | PATCH | `/:id` | `termIdValidator` + `termValidator` | 201 |
 | DELETE | `/:id` | `termIdValidator` | удалённый документ |

@@ -7,7 +7,7 @@
 1. `back/src/types/<entity>.ts` — поле в интерфейсе.
 2. `back/src/models/<entity>.ts` — поле в схеме (`default`, если оно необязательное).
 3. `back/src/middlewares/validators/<entity>Validator.ts` — поле в Joi. **Без этого PATCH/POST из админки получат 400 «... is not allowed».** Если поле может быть пустым, добавить `.allow('')`.
-4. Контроллер: если поле — файл, собрать URL в GET-ответе для сайта и оставить сырое имя для `is-admin: true`.
+4. Контроллер: если поле — файл, собрать URL в GET-ответе для сайта и оставить сырое имя для запроса с проверенным JWT (`req.user`, `optionalAuth` либо `requireAuth`).
 5. `front/src/types/<entity>.ts` — интерфейс **и** `default<Entity>` (иначе у формы будет uncontrolled input).
 6. Форма админки — инпут с `name="<поле>"` (общий `handleChange` берёт ключ из `event.target.name`).
 7. Компонент сайта, где поле показывается.

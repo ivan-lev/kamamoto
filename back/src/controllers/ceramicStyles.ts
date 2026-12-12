@@ -11,19 +11,8 @@ import { PATHS } from '../variables/paths';
 const { CERAMIC_STYLES, STATIC_URL } = PATHS;
 
 async function getCeramicStyles(req: Request, res: Response, next: NextFunction) {
-	const isAdmin = req.headers['is-admin'];
-
 	try {
 		const styles = await CeramicStyleModel.find({}, '-_id').lean<CeramicStyleType[]>();
-
-		if (isAdmin === 'false') {
-			styles.forEach((style) => {
-				const { thumbnail } = style;
-				const pathToCeramicStyleFolder = `${STATIC_URL}/${CERAMIC_STYLES}/${style.name}`;
-				if (thumbnail)
-					style.thumbnail = `${pathToCeramicStyleFolder}/${thumbnail}`;
-			});
-		}
 
 		res.send(styles.sort((a, b) => a.title.localeCompare(b.title)));
 	}

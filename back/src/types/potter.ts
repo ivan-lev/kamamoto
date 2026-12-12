@@ -13,3 +13,6 @@ export interface Potter {
 	article: ArticleSection[];
 	showArticle: boolean;
 };
+
+// Публичная информация о мастере в карточке лота: статья запрашивается отдельно.
+export type ExhibitPotter = Pick<Potter, 'id' | 'name' | 'japaneseName' | 'lifeDates' | 'photo' | 'info' | 'isLNT' | 'showArticle'>;

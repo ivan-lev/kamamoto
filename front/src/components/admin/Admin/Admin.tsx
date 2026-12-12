@@ -7,7 +7,7 @@ import Seo from '@/components/visitor/Seo/Seo';
 import { logout } from '@/slices/admin/user';
 import { api } from '@/utils/api/api';
 import { storage } from '@/utils/storage';
-import { LOGIN_MESSAGES, STORAGE_KEYS } from '@/variables/variables';
+import { AUTH_EVENTS, LOGIN_MESSAGES, STORAGE_KEYS } from '@/variables/variables';
 import './Admin.scss';
 
 export default function Admin() {
@@ -15,6 +15,16 @@ export default function Admin() {
 	const navigate = useNavigate();
 
 	const isLoggedIn = useSelector((state: RootState) => state.user.isLoggedIn);
+
+	useEffect(() => {
+		function handleUnauthorized() {
+			dispatch(logout());
+			navigate('/admin/login', { replace: true });
+		}
+
+		window.addEventListener(AUTH_EVENTS.UNAUTHORIZED, handleUnauthorized);
+		return () => window.removeEventListener(AUTH_EVENTS.UNAUTHORIZED, handleUnauthorized);
+	}, [dispatch, navigate]);
 
 	useEffect(() => {
 		const token = storage.get<string>(STORAGE_KEYS.TOKEN);

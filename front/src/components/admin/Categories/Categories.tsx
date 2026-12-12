@@ -8,6 +8,8 @@ import Preloader from '@/components/shared/Preloader/Preloader';
 import Seo from '@/components/visitor/Seo/Seo';
 import { clearCategoryForm, setCategories, setCategoryToEdit, setIsExistingCategoryEdited } from '@/slices/admin/categories';
 import { api } from '@/utils/api/api';
+import { storage } from '@/utils/storage';
+import { STORAGE_KEYS } from '@/variables/variables';
 
 export default function Categories() {
 	const dispatch = useDispatch();
@@ -16,9 +18,13 @@ export default function Categories() {
 	const categories = useSelector((state: RootState) => state.categories.categories);
 
 	useEffect(() => {
-		async function fetchCategories() {
+		const token = storage.get<string>(STORAGE_KEYS.TOKEN);
+		if (!token)
+			return;
+
+		async function fetchCategories(token: string) {
 			try {
-				dispatch(setCategories(await api.categories.getCategories(true)));
+				dispatch(setCategories(await api.categories.getCategories(token)));
 				setShowPreloader(false);
 			}
 			catch (error) {
@@ -26,7 +32,7 @@ export default function Categories() {
 			}
 		}
 
-		fetchCategories();
+		fetchCategories(token);
 	}, [dispatch]);
 
 	function openEmptyCategoryForm() {

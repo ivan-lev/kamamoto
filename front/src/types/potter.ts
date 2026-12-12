@@ -23,3 +23,6 @@ export const defaultPotter: Potter = {
 	article: [],
 	showArticle: false,
 };
+
+// Биография мастера в лоте не содержит полного текста его статьи.
+export type ExhibitPotter = Omit<Potter, 'article'>;

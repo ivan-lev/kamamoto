@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { createJapaneseOrganisations } from '../controllers/japaneseOrganisations';
+import { optionalAuth } from '../middlewares/auth';
 import { japaneseOrganisationIdValidator, japaneseOrganisationValidator } from '../middlewares/validators/japaneseOrganisationValidator';
 import { JapaneseExhibition, JapaneseSociety } from '../models/japaneseOrganisation';
 
@@ -8,7 +9,7 @@ function createJapaneseOrganisationsRouter(section: Parameters<typeof createJapa
 	const japaneseOrganisation = createJapaneseOrganisations(section);
 	const router = Router();
 
-	router.get('/', japaneseOrganisation.getJapaneseOrganisations);
+	router.get('/', optionalAuth, japaneseOrganisation.getJapaneseOrganisations);
 	router.post('/', japaneseOrganisationValidator, japaneseOrganisation.createJapaneseOrganisation);
 	router.patch('/:id', japaneseOrganisationIdValidator, japaneseOrganisationValidator, japaneseOrganisation.updateJapaneseOrganisation);
 	router.delete('/:id', japaneseOrganisationIdValidator, japaneseOrganisation.deleteJapaneseOrganisation);
