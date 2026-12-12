@@ -10,6 +10,7 @@ export const PATHS = Object.freeze({
 	EXHIBITIONS: 'exhibitions',
 	EXHIBITS: 'exhibits',
 	FEATURES: 'features',
+	FILES: 'files',
 	LETTERS: 'letters',
 	MAPS: 'maps',
 	MEIBUTSU: 'meibutsu',

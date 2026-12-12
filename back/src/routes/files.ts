@@ -1,12 +1,13 @@
 import { Router } from 'express';
 import { files } from '../controllers/files';
-import { fileDeleteValidator, fileValidator } from '../middlewares/validators/fileValidator';
+import { optionalAuth } from '../middlewares/auth';
+import { fileIdValidator, fileValidator } from '../middlewares/validators/fileValidator';
 
-const letterRouter = Router();
+const fileRouter = Router();
 
-letterRouter.get('/', files.getFiles);
-letterRouter.post('/', fileValidator, files.createFile);
-letterRouter.patch('/:id', fileValidator, files.updateFile);
-letterRouter.delete('/:id', fileDeleteValidator, files.deleteFile);
+fileRouter.get('/', optionalAuth, files.getFiles);
+fileRouter.post('/', fileValidator, files.createFile);
+fileRouter.patch('/:id', fileIdValidator, fileValidator, files.updateFile);
+fileRouter.delete('/:id', fileIdValidator, files.deleteFile);
 
-export default letterRouter;
+export default fileRouter;

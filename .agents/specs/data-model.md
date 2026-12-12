@@ -19,6 +19,7 @@ MongoDB 8. База `DB_NAME`, аутентификация через `authSour
 | Маркер карты | `marker` → `markers` | `_id` | `/map` | `map/<image>` |
 | Партнёр | `partner` → `partners` | `_id` | главная / блоки | `partners/<logo>` |
 | Благодарственное письмо | `letter` → `letters` | `id: number` | `/thanksletters` | `letters/<name>.pdf`, `letters/<thumbnail>` |
+| Файл API | `file` → `files` | `id: number` | отдельной страницы нет | `files/<name>`, `files/<thumbnail>` |
 | Вариант комплектации | `complectation` → `complectations` | `name` (unique) | в карточке лота | — |
 | Пользователь админки | `user` → `users` | `email` (unique) | `/admin/login` | — |
 | Декоративный приём (WIP) | `feature` → `features` | `name` | не подключено | `features/<name>/...` (план) |
@@ -69,7 +70,7 @@ article: {
 - **marker**: `geocode [lat, lng]`, `title`, `kanji`, `romaji`, `info` (HTML), `image`, `isActive`, `groupName`.
 - **partner**: `title`, `link` (URL), `logo`, `isActive`.
 - **letter / file**: `id`, `name` (файл), `thumbnail`, `description`, `isActive`.
-- **complectation**: `name` (unique, латиница), `title` (русское название).
+- **complectation**: `name` (unique, латиница), `title` (русское название). Лоты хранят `name` строкой: используемый ключ нельзя переименовать или удалить (409), название `title` менять можно.
 - **user**: `email`, `password` (bcrypt, `select: false`).
 
 ## Справочники, которые дублируются во фронте и бэке

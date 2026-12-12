@@ -1,7 +1,7 @@
 import { celebrate, Joi } from 'celebrate';
 
 export const complectationNameValidator = celebrate({
-	body: Joi.object().keys({
+	params: Joi.object().keys({
 		name: Joi.string().required(),
 	}),
 });
