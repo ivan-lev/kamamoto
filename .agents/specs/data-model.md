@@ -61,8 +61,8 @@ article: {
 ## Прочие схемы (кратко)
 
 - **category**: `name` (unique), `title` (unique, строчными: «чаши»), `thumbnail`. Сейчас 8 категорий: bowls, caddies, cups, other, plates, teapots, vases, archive. Фронт берёт список и заголовки из API, своей копии у него нет.
-- **style**: `name`, `title` (unique), `description` (HTML, показывается в карточке лота), `thumbnail`, `mapImage` (svg-миникарта), `showArticle`, `article`.
-- **potter**: `id`, `name` (unique), `japaneseName`, `lifeDates`, `photo`, `info` (HTML), `isLNT` (живое национальное сокровище), `showArticle`, `article`.
+- **style**: `name`, `title` (unique), `description` (HTML, показывается в карточке лота), `thumbnail`, `mapImage` (svg-миникарта), `showArticle`, `article`. API запрещает служебное `name: articles` без учёта регистра; `title` допускает русские слова с пробелами и дефисами. POST и PATCH проверяют структуру блоков/слайдов статьи.
+- **potter**: `id`, `name` (unique), `japaneseName`, `lifeDates`, `photo`, `info` (HTML), `isLNT` (живое национальное сокровище), `showArticle`, `article`. API запрещает служебное `id: lnt` без учёта регистра; остальные исторические ключи сохраняются как есть. POST и PATCH проверяют поля записи и структуру статьи.
 - **meibutsu**: `id` (адрес `/meibutsu/<id>` и папка в статику), `name` (unique, русское название вещи), `japaneseName`, `photo` (jpg/webp в `meibutsu/<id>/`), `info` (HTML), `showArticle`, `article`.
 - **japaneseExhibition / japaneseSociety**: записи разделов «Полезное» (общий тип `JapaneseOrganisation`): `id` (он же якорь на странице), `title` (простой текст), `kanji`, `image` (jpg/webp в `japanese-exhibitions/` или `japanese-societies/`), `description` (HTML), `showArticle`. До 2026-12-07 были захардкожены во `front/src/variables/useful/`, мигрированы в БД.
 - **exhibition**: `id`, `year`, `dates` (строка), `city`, `address`, `place`, `name`, `link` (URL или ''), `description`, `photos[]`, `poster`, `curators`, `organisators`, `isActive`.
