@@ -5,7 +5,7 @@
 services:
 
   mongo:
-    image: mongo:9.0.8
+    image: mongo:9.0.9
     container_name: kamamoto-mongo-dev
     restart: unless-stopped
     ports:
@@ -41,7 +41,7 @@ services:
       - search-dev
 
   mongot:
-    image: mongodb/mongodb-community-search:1.79.1
+    image: mongodb/mongodb-community-search:1.80.0
     container_name: kamamoto-mongot-dev
     restart: unless-stopped
     # Порты наружу НЕ публикуем: mongot доступен только из внутренней сети
