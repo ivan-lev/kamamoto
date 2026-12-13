@@ -165,8 +165,8 @@ async function getCeramicStyleMeta(name: string): Promise<PageMeta | undefined> 
 }
 
 async function getPotterMeta(id: string): Promise<PageMeta | undefined> {
-	const potter = await Potter.findOne({ id }, '-_id id name info showArticle').lean();
-	if (!potter || potter.showArticle === false)
+	const potter = await Potter.findOne({ id, showArticle: true }, '-_id id name info').lean();
+	if (!potter)
 		return undefined;
 
 	return {

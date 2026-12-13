@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import type { Potter as IPotter } from '../types/potter';
+import type { Potter as IPotter, PotterArticle } from '../types/potter';
 import { ConflictError } from '../errors/conflict-error';
 import { handleMongooseError } from '../middlewares//error-handler-mongoose';
 import Exhibit from '../models/exhibit';
@@ -72,13 +72,11 @@ async function findPotterById(req: Request, res: Response, next: NextFunction) {
 
 async function getPotterArticle(req: Request, res: Response, next: NextFunction) {
 	try {
-		const potter = await Potter.findOne({ id: req.params.id }, '-_id').orFail();
-
-		if (potter === null || potter.showArticle === false) {
-			res.status(404);
-			res.send();
-			return;
-		}
+		const potter = await Potter.findOne({ id: req.params.id, showArticle: true }, '-_id id name article')
+			.lean<PotterArticle>()
+			.orFail();
+		// lean не подставляет дефолт массива у старых документов.
+		potter.article ??= [];
 
 		const pathToPotterFolder = `${STATIC_URL}/${POTTERS}/${potter.id}`;
 
@@ -88,7 +86,8 @@ async function getPotterArticle(req: Request, res: Response, next: NextFunction)
 			}
 		}));
 
-		res.send(potter);
+		const { id, name, article } = potter;
+		res.send({ id, name, article });
 	}
 
 	catch (error) { return handleMongooseError(error, next, ERROR_MESSAGES.POTTER); }

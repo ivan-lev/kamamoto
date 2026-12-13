@@ -1,5 +1,5 @@
 import type { DisplayListItem } from '@/types/displayListType';
-import type { Potter } from '@/types/potter';
+import type { Potter, PotterArticle } from '@/types/potter';
 import { checkResponseStatus } from '@/utils/api/api.common';
 import { PATHS } from '../../variables/variables';
 
@@ -16,7 +16,7 @@ async function getPotters(token: string): Promise<Potter[]> {
 	return checkResponseStatus(response);
 }
 
-async function getPotterById(id: string): Promise<Potter> {
+async function getPotterById(id: string): Promise<PotterArticle> {
 	const response = await fetch(`${BASE_API_URL}/${POTTERS}/${id}`, {
 		method: 'GET',
 	});

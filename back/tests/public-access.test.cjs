@@ -1,8 +1,10 @@
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
+const fs = require('node:fs/promises');
 const { after, before, mock, test } = require('node:test');
 const express = require('express');
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 
 const KEY = 'fixture-secret-for-public-access-tests';
 
@@ -42,12 +44,26 @@ const fixtures = {
 	potter: [
 		{
 			id: 'published',
+			_id: 'fixture-document',
 			name: 'Мастер',
+			japaneseName: '陶工',
+			lifeDates: '1900–1980',
+			info: 'Краткая биография',
+			internalNotes: 'Непубличное поле фикстуры',
 			isLNT: true,
 			showArticle: true,
 			photo: 'photo.webp',
 			article: [
-				{ content: 'Публичная статья', slides: [] },
+				{
+					content: 'Публичная статья',
+					slides: [
+						{ filename: 'local.webp', source: 'https://museum.example/item', caption: 'Подпись' },
+						{ filename: 'https://museum.example/remote.webp' },
+						{ filename: '' },
+						{ filename: '   ' },
+					],
+				},
+				{ content: 'Блок без слайдов' },
 			],
 		},
 		{
@@ -60,6 +76,20 @@ const fixtures = {
 			article: [
 				{ content: 'СЕКРЕТНЫЙ ЧЕРНОВИК', slides: [] },
 			],
+		},
+		{
+			id: 'unmarked',
+			name: 'Без отметки публикации',
+			isLNT: false,
+			article: [
+				{ content: 'СЕКРЕТНЫЙ ЧЕРНОВИК', slides: [] },
+			],
+		},
+		{
+			id: 'empty',
+			name: 'Пустая статья',
+			isLNT: false,
+			showArticle: true,
 		},
 	],
 	meibutsu: [
@@ -153,7 +183,8 @@ function query(value, initialSelection) {
 			return result;
 		},
 		orFail() {
-			assert.notEqual(value, null, 'Для этого запроса нужна фикстура');
+			if (value === null)
+				throw new mongoose.Error.DocumentNotFoundError({});
 			return result;
 		},
 		then(resolve, reject) {
@@ -215,6 +246,7 @@ stubModel(require('../dist/models/exhibit').default, [
 
 const app = express();
 app.use('/api', require('../dist/routes').default);
+app.get('/lnt-potters/:id', require('../dist/controllers/pages').pages.renderPage);
 app.use(require('../dist/middlewares/error-handler').default);
 
 let server;
@@ -224,6 +256,8 @@ const expiredToken = jwt.sign({ _id: 'fixture-user' }, KEY, { expiresIn: -1 });
 
 before(async () => {
 	mock.method(console, 'error', () => {});
+	mock.method(fs, 'readFile', async () => '<html><head><title>Fixture</title></head><body></body></html>');
+	mock.method(require('../dist/utils/ogImage'), 'getOgImage', async () => 'https://fixture.example/og.webp');
 	server = app.listen(0, '127.0.0.1');
 	await once(server, 'listening');
 	url = `http://127.0.0.1:${server.address().port}/api`;
@@ -325,4 +359,52 @@ test('Карточка лота не раскрывает статью связ�
 	assert.equal(response.data.potter.showArticle, false);
 	assert.equal(Object.hasOwn(response.data.potter, 'article'), false);
 	assert.doesNotMatch(response.text, /СЕКРЕТНЫЙ/);
+});
+
+test('Статья гончара возвращает только id, name, article и корректные пути слайдов', async () => {
+	const snapshot = copy(fixtures.potter[0]);
+	const response = await request('/potters/published');
+	assert.equal(response.status, 200);
+	assert.deepEqual(Object.keys(response.data).sort(), ['article', 'id', 'name']);
+	assert.equal(response.data.id, 'published');
+	assert.equal(response.data.name, 'Мастер');
+	assert.deepEqual(response.data.article[0].slides, [
+		{ filename: 'http://fixture:3000/static/potters/published/slides/local.webp', source: 'https://museum.example/item', caption: 'Подпись' },
+		{ filename: 'https://museum.example/remote.webp' },
+		{ filename: '' },
+		{ filename: '   ' },
+	]);
+	assert.deepEqual(response.data.article[1], { content: 'Блок без слайдов' });
+	assert.deepEqual(fixtures.potter[0], snapshot);
+	assert.deepEqual((await request('/potters/published')).data, response.data);
+});
+
+test('Черновик, отсутствие публикации и неизвестный гончар дают одинаковый 404', async () => {
+	for (const id of ['draft', 'unmarked', 'missing']) {
+		const response = await request(`/potters/${id}`);
+		assert.equal(response.status, 404);
+		assert.equal(typeof response.data.message, 'string');
+		assert.doesNotMatch(response.text, /СЕКРЕТНЫЙ|article|photo/);
+	}
+});
+
+test('HTML статьи гончара следует той же видимости, что и API', async () => {
+	for (const [id, status] of [
+		['published', 200],
+		['draft', 404],
+		['unmarked', 404],
+		['missing', 404],
+	]) {
+		const response = await fetch(`${url.replace('/api', '')}/lnt-potters/${id}`);
+		assert.equal(response.status, status);
+		const html = await response.text();
+		if (status === 200)
+			assert.match(html, /<title>Камамото: гончар Мастер<\/title>/);
+	}
+});
+
+test('У старой опубликованной записи без article возвращается пустой массив', async () => {
+	const response = await request('/potters/empty');
+	assert.equal(response.status, 200);
+	assert.deepEqual(response.data, { id: 'empty', name: 'Пустая статья', article: [] });
 });

@@ -16,3 +16,5 @@ export interface Potter {
 
 // Публичная информация о мастере в карточке лота: статья запрашивается отдельно.
 export type ExhibitPotter = Pick<Potter, 'id' | 'name' | 'japaneseName' | 'lifeDates' | 'photo' | 'info' | 'isLNT' | 'showArticle'>;
+
+export type PotterArticle = Pick<Potter, 'id' | 'name' | 'article'>;

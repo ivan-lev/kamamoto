@@ -86,6 +86,8 @@ if (token) {
 
 ## Статьи (стили керамики, LNT-гончары, вещи с именем)
 
+`GET /potters/:id` и `api.potters.getPotterById` возвращают `PotterArticle` (`id`, `name`, `article`), а не полный `Potter`. `LNTPotter` хранит именно этот тип. Фото, краткая биография, японское имя и флаги в этом ответе отсутствуют; в админке используется отдельный закрытый общий список гончаров.
+
 - Структура данных: `article: { content: string (HTML), slides?: { filename, source?, caption? }[] }[]`. Флаг `showArticle` открывает статью публично.
 - Админка: `<ArticleForm entity onChange slidesStorage={{ target, key, emptyKeyHint }} />`. Секции редактируются в tiptap (`RichTextEditor`), слайды загружаются drag'n'drop через `ArticleFormSlidesDropzone`.
 - На сайте `<Article data=... />` → `ArticleSection` (HTML разбирается через `html-react-parser` + `htmlParserOptions`, который расставляет БЭМ-классы тегам) + `ArticleSlider` (swiper).

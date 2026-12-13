@@ -84,7 +84,7 @@ Body лота: `category`, `style`, `potter` передаются **строка
 |---|---|---|---|
 | GET | `/` | `requireAuth` | все гончары, включая черновики, сырые имена, сортировка по `name` |
 | GET | `/lnt` | — | `[{ thumbnail: URL фото, title: name, link: '/lnt-potters/<id>' }]` для `showArticle && isLNT` |
-| GET | `/:id` | `id` строка | полный документ гончара, слайды → URL. `showArticle: false` → 404 с пустым телом. `photo` здесь **не** превращается в URL |
+| GET | `/:id` | `id` строка | только `{ id, name, article }` (`PotterArticle`), локальные слайды → URL, внешние и пустые имена не меняются. Выбирается только `showArticle: true`; черновик, отсутствие отметки публикации и неизвестный гончар → 404 `{ message }`. Биография, фото и флаги в ответ не включаются |
 | POST | `/` | `potterValidator` (`id`, `name` ≥ 6) | 201 |
 | PATCH | `/:id` | `potterIdValidator` + `potterUpdateValidator`: непустой body | 200, плюс чистка слайдов |
 | DELETE | `/:id` | `id` | удалённый документ; 409, если гончар указан хотя бы у одного лота (включая неактивные); неизвестный → 404 |

@@ -26,3 +26,5 @@ export const defaultPotter: Potter = {
 
 // Биография мастера в лоте не содержит полного текста его статьи.
 export type ExhibitPotter = Omit<Potter, 'article'>;
+
+export type PotterArticle = Pick<Potter, 'id' | 'name' | 'article'>;
