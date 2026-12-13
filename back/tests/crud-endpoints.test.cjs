@@ -52,15 +52,14 @@ for (const [name, key] of [
 	['letter', 'id'],
 	['file', 'id'],
 	['complectation', 'name'],
+	['term', 'id'],
 ]) {
 	const Model = require(`../dist/models/${name}`).default;
 	mock.method(Model, 'find', filter => query(() => stores[name].filter(row => matches(row, filter))));
 	mock.method(Model, 'findOne', filter => query(() => stores[name].find(row => matches(row, filter)) ?? null));
 	mock.method(Model, 'create', async (data) => {
 		const document = new Model(data);
-		const error = document.validateSync();
-		if (error)
-			throw error;
+		await document.validate();
 		if (stores[name].some(row => row[key] === data[key]))
 			throw new mongoose.mongo.MongoServerError({ message: 'duplicate', code: 11000 });
 		stores[name].push(copy(data));
@@ -114,6 +113,15 @@ after(async () => {
 	mock.restoreAll();
 });
 beforeEach(() => {
+	stores.term = [
+		{
+			id: 'fixture',
+			title: 'Термин',
+			definition: 'Описание',
+			letter: 'т',
+			image: '',
+		},
+	];
 	for (const name of ['letter', 'file']) {
 		stores[name] = [
 			{
@@ -299,4 +307,16 @@ test('Старые ссылки /files перенаправляются на с�
 	const response = await fetch(`${url.replace('/api', '')}/files/kamamoto-logo.png`, { redirect: 'manual' });
 	assert.equal(response.status, 301);
 	assert.equal(response.headers.get('location'), 'http://fixture:3000/static/files/kamamoto-logo.png');
+});
+
+test('Термины: POST сохраняет 201, PATCH возвращает 200 и обновлённый JSON', async () => {
+	const created = await request('/terms/', 'POST', { ...stores.term[0], id: 'new' });
+	assert.equal(created.status, 201);
+	assert.equal(created.data.id, 'new');
+	const data = { ...stores.term[0], definition: 'Обновлённое определение' };
+	const updated = await request('/terms/fixture', 'PATCH', data);
+	assert.equal(updated.status, 200);
+	assert.deepEqual(updated.data, data);
+	assert.equal(stores.term[1].definition, 'Описание');
+	assert.equal((await request('/terms/missing', 'PATCH', data)).status, 404);
 });

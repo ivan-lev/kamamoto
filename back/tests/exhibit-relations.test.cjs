@@ -258,7 +258,7 @@ test('Создание и обновление лота сохраняют на�
 	assert.equal(created.data.style.name, 'known');
 	assert.equal(created.data.potter.id, 'known');
 	const updated = await request('/exhibits/10', 'PATCH', payload({ name: 'Обновлённая керамическая чаша' }));
-	assert.equal(updated.status, 201);
+	assert.equal(updated.status, 200);
 	assert.equal(updated.data.name, 'Обновлённая керамическая чаша');
 	for (const write of writes) {
 		assert.equal(write.data.category, ids.category);
@@ -319,7 +319,7 @@ test('Исправление отсутствующей связи работа�
 	stores.exhibit[0].isActive = false;
 	assert.equal((await request('/exhibits/10', 'PATCH', payload({ potter: '' }))).status, 400);
 	assert.equal(writes.length, 0);
-	assert.equal((await request('/exhibits/10', 'PATCH', payload())).status, 201);
+	assert.equal((await request('/exhibits/10', 'PATCH', payload())).status, 200);
 	assert.equal(stores.exhibit[0].potter, ids.potter);
 });
 

@@ -173,7 +173,7 @@ for (const [route, name, key, reserved, payload, patchStatus] of [
 		'id',
 		'lnt',
 		potter,
-		201,
+		200,
 	],
 ]) {
 	for (const method of ['POST', 'PATCH']) {
@@ -327,6 +327,6 @@ test('Название стиля принимает русские слова �
 test('Исторический id гончара с конечным пробелом не меняется валидатором', async () => {
 	const id = 'tomimoto-kenkichi ';
 	const response = await request(`/potters/${encodeURIComponent(id)}`, 'PATCH', potter({ id }));
-	assert.equal(response.status, 201);
+	assert.equal(response.status, 200);
 	assert.equal(response.data.id, id);
 });

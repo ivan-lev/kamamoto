@@ -166,7 +166,7 @@ async function updateExhibit(req: Request, res: Response, next: NextFunction) {
 			{ path: 'potter', select: 'name id -_id' },
 		]);
 
-		res.status(201).send(result);
+		res.send(result);
 	}
 	catch (error) { return handleMongooseError(error, next, ERROR_MESSAGES.EXHIBIT); }
 }

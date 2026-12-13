@@ -77,7 +77,7 @@ async function updateTerm(req: Request, res: Response, next: NextFunction) {
 		if (previousImage && previousImage !== result.image && !(await Term.exists({ image: previousImage })))
 			await removeImage('dictionary', previousImage);
 
-		res.status(201).send(result);
+		res.send(result);
 	}
 
 	catch (error) { return handleMongooseError(error, next, ERROR_MESSAGES.TERM); }

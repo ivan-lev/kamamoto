@@ -125,7 +125,7 @@ async function updatePotter(req: Request, res: Response, next: NextFunction) {
 		if (previousPotter && result.id === potterId)
 			await removeUnusedSlides('potters', potterId, previousPotter.article, result.article);
 
-		res.status(201).send(result);
+		res.send(result);
 	}
 
 	catch (error) { return handleMongooseError(error, next, ERROR_MESSAGES.POTTER); }

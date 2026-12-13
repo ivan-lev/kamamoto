@@ -110,6 +110,6 @@ POST/PATCH стилей и гончаров используют общие body
 - `/api/files` использует собственный роутер и коллекцию `files`; письма хранятся отдельно в `letters`. В обоих списках `optionalAuth`: без JWT только активные с URL, с JWT все записи с именами файлов.
 - У файлов `section` (`downloads` / `documents`) обязателен в POST/PATCH; одноимённый query GET фильтрует раздел. У документов допустим пустой `thumbnail`: иконка DOCX остаётся во фронтовом спрайте. Сами материалы лежат в `static/files/`, старые `/files/:filename` перенаправляются туда до `renderPage`. Локальный перенос данных — `mongo/migrations/files-from-front.js` (бэкап, сухой прогон, `APPLY=1`; см. README рядом).
 - `routes/features.ts`, `controllers/features.ts`, `models/feature.ts` — **незаконченная работа** (раздел «декоративные приёмы»). Роутер не подключён в `routes/index.ts`, POST использует валидатор стилей керамики. Общий список защищён `requireAuth`.
-- Ответы на PATCH разные: где-то 200, где-то 201. Фронт на код успеха не смотрит, но в новом коде PATCH должен отвечать 200.
+- Успешный PATCH возвращает 200 и обновлённую запись; POST при создании — 201. Фронт проверяет `response.ok`, формат JSON сохраняется.
 - Явный `any` запрещён линтером (`ts/no-explicit-any`). Вместо него — `unknown` + проверка типа (`instanceof`, `typeof`, `'поле' in obj`).
 - `console.log` запрещён линтером (разрешён `console.warn` / `console.error`). Если очень нужно, `// eslint-disable-line no-console`.

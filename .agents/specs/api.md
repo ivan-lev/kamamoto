@@ -44,7 +44,7 @@ JWT проверяется на бэкенде при каждом админи�
 | GET | `/` | `requireAuth` | **все** лоты, включая неактивные, сырые имена файлов, сортировка по `id`. Без токена → 401. `category: {title,name}`, `style: {title,name}`, `potter: {id,name}` |
 | GET | `/:id` | `id` число ≥ 0 | один **активный** лот (неактивный → 404). Картинки → URL; `complectation` → массив `title`; `style` с `description, mapImage (URL), showArticle`; `potter` только `id, name, japaneseName, lifeDates, photo (URL), info, isLNT, showArticle`, без `article` |
 | POST | `/` | `exhibitValidator` | 201, созданный лот (populate как в GET /) |
-| PATCH | `/:id` | `exhibitValidator` (без проверки params) | 201, обновлённый лот |
+| PATCH | `/:id` | `exhibitValidator` (без проверки params) | 200, обновлённый лот |
 | DELETE | `/:id` | `id` число | удалённый документ |
 
 Body лота: `category`, `style`, `potter` передаются **строками** (`category.name`, `style.name`, `potter.id`). Бэк ищет по ним ObjectId: категорию и стиль — по `name`, гончара — по `id`.
@@ -86,7 +86,7 @@ Body лота: `category`, `style`, `potter` передаются **строка
 | GET | `/lnt` | — | `[{ thumbnail: URL фото, title: name, link: '/lnt-potters/<id>' }]` для `showArticle && isLNT` |
 | GET | `/:id` | `id` строка | полный документ гончара, слайды → URL. `showArticle: false` → 404 с пустым телом. `photo` здесь **не** превращается в URL |
 | POST | `/` | `potterValidator` (`id`, `name` ≥ 6) | 201 |
-| PATCH | `/:id` | `potterIdValidator` + `potterUpdateValidator`: непустой body | 201, плюс чистка слайдов |
+| PATCH | `/:id` | `potterIdValidator` + `potterUpdateValidator`: непустой body | 200, плюс чистка слайдов |
 | DELETE | `/:id` | `id` | удалённый документ; 409, если гончар указан хотя бы у одного лота (включая неактивные); неизвестный → 404 |
 
 Идентификатор `lnt` запрещён в body POST/PATCH без учёта регистра: Express сопоставляет служебный маршрут так же. POST требует `id` и `name` (≥ 6 символов); PATCH допускает частичное обновление, но проверяет все переданные поля. Структура `article` — по общей схеме выше. Идентификаторы не обрезаются и не меняют регистр: исторические ключи с конечными пробелами сохраняются. В params зарезервированные значения не запрещены, чтобы можно было исправить или удалить историческую запись; служебные GET сохраняют прежний смысл.
@@ -146,7 +146,7 @@ Body лота: `category`, `style`, `potter` передаются **строка
 |---|---|---|---|
 | GET | `/` | `optionalAuth` | `[{ letter, terms: Term[] }]`, сортировка по-русски и по букве, и по названию; без токена картинки → URL, с JWT — сырые имена |
 | POST | `/` | `termValidator` | 201 |
-| PATCH | `/:id` | `termIdValidator` + `termValidator` | 201 |
+| PATCH | `/:id` | `termIdValidator` + `termValidator` | 200, обновлённый термин |
 | DELETE | `/:id` | `termIdValidator` | удалённый документ |
 
 `id` — `[a-z0-9-]+`, `image` — `*.jpg/webp` или `''`, обязательны `title`, `definition`, `letter`.
