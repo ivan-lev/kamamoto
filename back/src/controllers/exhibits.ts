@@ -1,8 +1,9 @@
 import type { NextFunction, Request, Response } from 'express';
-import type { Exhibit as ExhibitType } from '../types/exhibit';
+import type { ExhibitAdmin, ExhibitPayload, Exhibit as ExhibitType } from '../types/exhibit';
 import type { ExhibitPotter } from '../types/potter';
 import type { Style as IStyle } from '../types/style';
 import { NotFoundError } from '../errors/not-found-error';
+import { ValidationError } from '../errors/validation-error';
 import { handleMongooseError } from '../middlewares//error-handler-mongoose';
 import Category from '../models/category';
 import Complectation from '../models/complectation';
@@ -23,8 +24,14 @@ async function getExhibits(req: Request, res: Response, next: NextFunction) {
 				{	path: 'category', select: 'title name -_id' },
 				{ path: 'style', select: 'title name -_id' },
 				{ path: 'potter', select: 'id name -_id' },
-			]);
+			])
+			.lean<ExhibitAdmin[]>();
 
+		for (const exhibit of exhibits) {
+			exhibit.category ??= null;
+			exhibit.style ??= null;
+			exhibit.potter ??= null;
+		}
 		res.send(exhibits.sort((first, second) => first.id - second.id));
 	}
 
@@ -35,7 +42,7 @@ async function findExhibitById(req: Request, res: Response, next: NextFunction) 
 	const id = Number(req.params.id);
 	try {
 		const exhibit = await Exhibit.findOne({ id }, '-_id')
-			.populate<{ style: IStyle; potter: ExhibitPotter }>([
+			.populate<{ style: IStyle | null; potter: ExhibitPotter | null }>([
 				{ path: 'style', select: '-_id name title description mapImage showArticle' },
 				// В карточке лота нужна биография, но не текст статьи, включая неопубликованный.
 				{ path: 'potter', select: '-_id id name japaneseName lifeDates photo info isLNT showArticle' },
@@ -46,6 +53,9 @@ async function findExhibitById(req: Request, res: Response, next: NextFunction) 
 		if (!exhibit.isActive) {
 			return next(new NotFoundError(ERROR_MESSAGES.EXHIBIT.NOT_FOUND));
 		}
+
+		exhibit.style ??= null;
+		exhibit.potter ??= null;
 
 		const complectations = await Complectation.find(
 			{
@@ -69,14 +79,13 @@ async function findExhibitById(req: Request, res: Response, next: NextFunction) 
 			exhibit.additionalImages[i] = `${pathToExhibitFolder}/additional/${image}`;
 		});
 
-		if (exhibit.style.mapImage?.length !== 0 && exhibit.style.mapImage !== undefined) {
-			exhibit.style.mapImage = `${STATIC_URL}/${CERAMIC_STYLES}/${exhibit.style.name}/${exhibit.style.mapImage}`;
-		}
-		else {
-			exhibit.style.mapImage = '';
+		if (exhibit.style) {
+			exhibit.style.mapImage = exhibit.style.mapImage
+				? `${STATIC_URL}/${CERAMIC_STYLES}/${exhibit.style.name}/${exhibit.style.mapImage}`
+				: '';
 		}
 
-		if (exhibit.potter.photo?.length !== 0 && exhibit.potter.photo !== undefined)
+		if (exhibit.potter?.photo)
 			exhibit.potter.photo = `${STATIC_URL}/${POTTERS}/${exhibit.potter.id}/${exhibit.potter.photo}`;
 
 		res.send(exhibit);
@@ -85,25 +94,33 @@ async function findExhibitById(req: Request, res: Response, next: NextFunction) 
 	catch (error) { return handleMongooseError(error, next, ERROR_MESSAGES.EXHIBIT); }
 }
 
+async function resolveExhibitRelations(exhibit: ExhibitPayload) {
+	const [category, style, potter] = await Promise.all([
+		Category.findOne({ name: exhibit.category }),
+		Style.findOne({ name: exhibit.style }),
+		Potter.findOne({ id: exhibit.potter }),
+	]);
+
+	// Mongoose может отбросить undefined при обновлении и молча оставить старую связь.
+	if (!category)
+		throw new ValidationError(ERROR_MESSAGES.EXHIBIT.CATEGORY_NOT_FOUND);
+	if (!style)
+		throw new ValidationError(ERROR_MESSAGES.EXHIBIT.STYLE_NOT_FOUND);
+	if (!potter)
+		throw new ValidationError(ERROR_MESSAGES.EXHIBIT.POTTER_NOT_FOUND);
+
+	return { category: category._id, style: style._id, potter: potter._id };
+}
+
 async function createExhibit(req: Request, res: Response, next: NextFunction) {
-	const exhibit: ExhibitType = req.body;
+	const exhibit: ExhibitPayload = req.body;
 
 	try {
-		const category = await Category.findOne({
-			name: String(exhibit.category),
-		});
-		const style = await Style.findOne({
-			name: String(exhibit.style),
-		});
-		const potter = await Potter.findOne({
-			id: String(exhibit.potter),
-		});
+		const relations = await resolveExhibitRelations(exhibit);
 
 		const createdExhibit = await Exhibit.create({
 			...exhibit,
-			category: category?._id,
-			style: style?._id,
-			potter: potter?._id,
+			...relations,
 		});
 
 		const result = await createdExhibit.populate([
@@ -131,26 +148,16 @@ async function deleteExhibit(req: Request, res: Response, next: NextFunction): P
 
 async function updateExhibit(req: Request, res: Response, next: NextFunction) {
 	const id = Number(req.params.id);
-	const exhibit: ExhibitType = req.body;
+	const exhibit: ExhibitPayload = req.body;
 
 	try {
-		const category = await Category.findOne({
-			name: String(exhibit.category),
-		});
-		const style = await Style.findOne({
-			name: String(exhibit.style),
-		});
-		const potter = await Potter.findOne({
-			id: String(exhibit.potter),
-		});
+		const relations = await resolveExhibitRelations(exhibit);
 
 		const result = await Exhibit.findOneAndUpdate(
 			{ id },
 			{
 				...exhibit,
-				category: category?._id,
-				style: style?._id,
-				potter: potter?._id,
+				...relations,
 			},
 			{ returnDocument: 'after', runValidators: true },
 		).select({ _id: 0 }).orFail().populate([

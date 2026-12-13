@@ -32,34 +32,14 @@ export interface Exhibit {
 	isActive: boolean;
 };
 
-export interface ExhibitAdmin {
-	id: number;
-	name: string;
-	thumbnail: string;
-	age?: string;
-	category: Types.ObjectId;
-	style: Types.ObjectId;
-	images: string[];
-	description: string;
+export type ExhibitPayload = Omit<Exhibit, 'category' | 'style' | 'potter'> & {
+	category: string;
+	style: string;
+	potter: string;
+};
 
-	potter: { photo: string; info: string };
-
-	additionalImages: string[];
-	additionalDescription?: string;
-
-	price: number;
-	height?: number;
-	length?: number;
-	width?: number;
-	diameter?: number;
-	footDiameter?: number;
-	weight?: number;
-	volume?: number;
-	weightOfSet?: number;
-
-	complectation: string[];
-	preservation?: string;
-	season: 'весна' | 'лето' | 'осень' | 'зима';
-
-	isActive: boolean;
+export type ExhibitAdmin = Omit<Exhibit, 'category' | 'style' | 'potter'> & {
+	category: { name: string; title: string } | null;
+	style: { name: string; title: string } | null;
+	potter: { id: string; name: string } | null;
 };

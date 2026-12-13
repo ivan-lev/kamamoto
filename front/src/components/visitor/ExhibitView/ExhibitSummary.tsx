@@ -31,20 +31,20 @@ export default function ExhibitSummary({ exhibit }: Props) {
 							<ul className="summary__list">
 								<li className="summary__list-element">
 									<span>Имя мастера: </span>
-									<span>{ exhibit?.potter.name || 'неизвестно' }</span>
+									<span>{ exhibit?.potter?.name || 'неизвестно' }</span>
 								</li>
 
-								{ exhibit?.potter.japaneseName && (
+								{ exhibit?.potter?.japaneseName && (
 									<li className="summary__list-element">
 										<span>Имя на японском: </span>
-										<span>{ exhibit?.potter.japaneseName }</span>
+										<span>{ exhibit?.potter?.japaneseName }</span>
 									</li>
 								) }
 
-								{ exhibit?.potter.lifeDates && (
+								{ exhibit?.potter?.lifeDates && (
 									<li className="summary__list-element">
 										<span>Даты жизни: </span>
-										<span>{ exhibit?.potter.lifeDates }</span>
+										<span>{ exhibit?.potter?.lifeDates }</span>
 									</li>
 								) }
 							</ul>

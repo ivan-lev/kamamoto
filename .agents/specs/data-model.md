@@ -33,9 +33,9 @@ MongoDB 8. База `DB_NAME`, аутентификация через `authSour
 | `id` | number | номер лота, он же папка с фото |
 | `name` | string | Joi: ≥ 10 символов |
 | `age` | string? | эпоха/возраст, произвольный текст |
-| `category` | ObjectId → category | default `66c7346ebc34b51d2a432a8d` = `other` («другое») |
-| `style` | ObjectId → style | default `67f8082ad7087fa1cababada` = `unknown` («неизвестен») |
-| `potter` | ObjectId → potter | default `690201704cdb3b65432973f2` = `id: 'unknown'` («неизвестный мастер»). У ~13 старых неактивных лотов поля `potter` нет совсем |
+| `category` | ObjectId → category | обязательная связь, без дефолта; API проверяет `name` до записи |
+| `style` | ObjectId → style | обязательная связь, без дефолта; API проверяет `name` до записи |
+| `potter` | ObjectId → potter | обязательная связь, без дефолта; API проверяет `id` до записи. Старые документы могут не иметь поля: при чтении возвращается `null`, исправлять через форму лота |
 | `images`, `additionalImages` | string[] | имена файлов |
 | `thumbnail` | string | default `thumb.jpg` |
 | `description`, `additionalDescription` | string (HTML) | default «Описание в процессе создания» |

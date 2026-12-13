@@ -16,6 +16,7 @@ export const ERROR_MESSAGES = Object.freeze({
 		WRONG_ID: 'Передано некорректное название стиля керамики',
 		NOT_FOUND: 'Стиль керамики с таким названием не найден',
 		ALREADY_EXISTS: 'Стиль керамики с таким названием или путём уже существует',
+		HAS_EXHIBITS: 'Стиль используется в лотах: сначала выберите для них другой стиль',
 	},
 
 	COMPLECTATION: {
@@ -31,6 +32,9 @@ export const ERROR_MESSAGES = Object.freeze({
 		WRONG_ID: 'Передан некорректный id лота',
 		NOT_FOUND: 'Лот с таким id не найден',
 		ALREADY_EXISTS: 'Лот с таким id уже существует',
+		CATEGORY_NOT_FOUND: 'Выбранная категория не найдена: выберите существующую категорию',
+		STYLE_NOT_FOUND: 'Выбранный стиль не найден: выберите существующий стиль',
+		POTTER_NOT_FOUND: 'Выбранный гончар не найден: выберите существующего гончара',
 	},
 
 	EXHIBITION: {
@@ -95,6 +99,7 @@ export const ERROR_MESSAGES = Object.freeze({
 		WRONG_ID: 'Передан некорректный id гончара',
 		NOT_FOUND: 'Гончар с таким id не найден',
 		ALREADY_EXISTS: 'Гончар с таким id уже существует',
+		HAS_EXHIBITS: 'Гончар указан в лотах: сначала выберите для них другого гончара',
 	},
 
 	TERM: {

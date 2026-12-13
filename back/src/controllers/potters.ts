@@ -1,6 +1,8 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { Potter as IPotter } from '../types/potter';
+import { ConflictError } from '../errors/conflict-error';
 import { handleMongooseError } from '../middlewares//error-handler-mongoose';
+import Exhibit from '../models/exhibit';
 import Potter from '../models/potter';
 import { removeUnusedSlides } from '../utils/slides';
 import { ERROR_MESSAGES } from '../variables/messages';
@@ -131,7 +133,10 @@ async function updatePotter(req: Request, res: Response, next: NextFunction) {
 
 async function deletePotter(req: Request, res: Response, next: NextFunction) {
 	try {
-		const result = await Potter.findOneAndDelete({ id: req.params.id }).orFail();
+		const potter = await Potter.findOne({ id: req.params.id }).orFail();
+		if (await Exhibit.exists({ potter: potter._id }))
+			return next(new ConflictError(ERROR_MESSAGES.POTTER.HAS_EXHIBITS));
+		const result = await Potter.findOneAndDelete({ _id: potter._id }).orFail();
 		res.send(result);
 	}
 

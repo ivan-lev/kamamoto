@@ -14,7 +14,7 @@ export default function ExhibitPotterInfo({ potter }: Props) {
 				<div className="section__header">
 					<h2 className="title title--2">О мастере</h2>
 				</div>
-				{ potter.photo.length !== 0 && (
+				{ Boolean(potter.photo) && (
 					<Picture
 						additionalClass="description__photo description__photo--left"
 						src={ potter.photo }

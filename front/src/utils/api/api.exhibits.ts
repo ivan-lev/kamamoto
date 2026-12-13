@@ -21,9 +21,9 @@ async function getExhibitById(id: string): Promise<ExhibitVisitor> {
 }
 
 async function createExhibit(token: string, exhibit: ExhibitAdmin): Promise<ExhibitAdmin> {
-	const category = exhibit.category?.name;
-	const style = exhibit.style?.name;
-	const potter = exhibit.potter.id;
+	const category = exhibit.category?.name ?? '';
+	const style = exhibit.style?.name ?? '';
+	const potter = exhibit.potter?.id ?? '';
 	const response = await fetch(`${BASE_API_URL}/${EXHIBITS}/`, {
 		method: 'POST',
 		headers: {
@@ -36,9 +36,9 @@ async function createExhibit(token: string, exhibit: ExhibitAdmin): Promise<Exhi
 }
 
 async function updateExhibit(token: string, exhibit: ExhibitAdmin): Promise<ExhibitAdmin> {
-	const category = exhibit.category?.name;
-	const style = exhibit.style?.name;
-	const potter = exhibit.potter.id;
+	const category = exhibit.category?.name ?? '';
+	const style = exhibit.style?.name ?? '';
+	const potter = exhibit.potter?.id ?? '';
 	const response = await fetch(`${BASE_API_URL}/${EXHIBITS}/${exhibit.id}`, {
 		method: 'PATCH',
 		headers: {
@@ -51,9 +51,9 @@ async function updateExhibit(token: string, exhibit: ExhibitAdmin): Promise<Exhi
 }
 
 async function toggleExhibitActiveState(token: string, exhibit: ExhibitAdmin): Promise<ExhibitAdmin> {
-	const category = exhibit.category?.name;
-	const style = exhibit.style?.name;
-	const potter = exhibit.potter.id;
+	const category = exhibit.category?.name ?? '';
+	const style = exhibit.style?.name ?? '';
+	const potter = exhibit.potter?.id ?? '';
 	const response = await fetch(`${BASE_API_URL}/${EXHIBITS}/${exhibit.id}`, {
 		method: 'PATCH',
 		headers: {

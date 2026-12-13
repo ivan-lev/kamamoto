@@ -231,9 +231,10 @@ export default function ExhibitsForm({ closeModal }: Props) {
 						<select
 							className="select"
 							name="potter"
-							value={ exhibitToEdit.potter.id }
+							value={ exhibitToEdit.potter?.id ?? '' }
 							onChange={ event => handlePotterChange(event) }
 						>
+							<option value="" disabled>Выберите запись</option>
 							{ pottersList.map(potter => <option key={ potter.id } value={ potter.id }>{ potter.name }</option>) }
 						</select>
 					</div>
@@ -243,9 +244,10 @@ export default function ExhibitsForm({ closeModal }: Props) {
 						<select
 							className="select"
 							name="style"
-							value={ exhibitToEdit.style?.name }
+							value={ exhibitToEdit.style?.name ?? '' }
 							onChange={ event => handleStyleChange(event) }
 						>
+							<option value="" disabled>Выберите запись</option>
 							{ styles.map(style => <option key={ style.name } value={ style.name }>{ style.title }</option>) }
 						</select>
 					</div>
@@ -256,9 +258,10 @@ export default function ExhibitsForm({ closeModal }: Props) {
 						<select
 							className="select"
 							name="category"
-							value={ exhibitToEdit.category.name }
+							value={ exhibitToEdit.category?.name ?? '' }
 							onChange={ event => handleCategoryChange(event) }
 						>
+							<option value="" disabled>Выберите запись</option>
 							{ categories.map(category => <option key={ category.name } value={ category.name }>{ category.title }</option>) }
 						</select>
 					</div>

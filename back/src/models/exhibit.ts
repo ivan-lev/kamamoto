@@ -23,7 +23,7 @@ const exhibitSchema = new Schema<Exhibit>(
 		category: {
 			type: Schema.Types.ObjectId,
 			ref: 'category',
-			default: '66c7346ebc34b51d2a432a8d',
+			required: [true, 'Нужно выбрать категорию'],
 		},
 
 		images: {
@@ -44,7 +44,6 @@ const exhibitSchema = new Schema<Exhibit>(
 		style: {
 			type: Schema.Types.ObjectId,
 			ref: 'style',
-			default: '67f8082ad7087fa1cababada',
 			required: [true, 'Нужно выбрать стиль керамики'],
 			// validate: {
 			//   validator: (value: string) =>
@@ -56,7 +55,7 @@ const exhibitSchema = new Schema<Exhibit>(
 		potter: {
 			type: Schema.Types.ObjectId,
 			ref: 'potter',
-			default: '690201704cdb3b65432973f2',
+			required: [true, 'Нужно выбрать гончара'],
 		},
 
 		description: {

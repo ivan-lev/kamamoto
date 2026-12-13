@@ -17,11 +17,11 @@ export interface ExhibitVisitor {
 	thumbnail: string;
 	age?: string;
 	category: { name: string, title: string };
-	style: ExhibitVisitorStyle;
+	style: ExhibitVisitorStyle | null;
 	images: string[];
 	description?: string;
 
-	potter: ExhibitPotter;
+	potter: ExhibitPotter | null;
 
 	additionalImages: string[];
 	additionalDescription?: string;
@@ -48,12 +48,12 @@ export interface ExhibitAdmin {
 	name: string;
 	thumbnail: string;
 	age?: string;
-	category: { name: string, title: string };
-	style?: { name: string, title: string };
+	category: { name: string, title: string } | null;
+	style: { name: string, title: string } | null;
 	images: string[];
 	description?: string;
 
-	potter: { name: string, id: string };
+	potter: { name: string, id: string } | null;
 
 	additionalImages: string[];
 	additionalDescription?: string;

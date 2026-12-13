@@ -1,7 +1,9 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { ArticlePayload, ArticlesListPayload } from '../types/article';
 import type { Style as CeramicStyleType } from '../types/style';
+import { ConflictError } from '../errors/conflict-error';
 import { handleMongooseError } from '../middlewares//error-handler-mongoose';
+import Exhibit from '../models/exhibit';
 import CeramicStyleModel from '../models/style';
 import { removeImage } from '../utils/images';
 import { removeUnusedSlides } from '../utils/slides';
@@ -79,7 +81,12 @@ async function createCeramicStyle(req: Request, res: Response, next: NextFunctio
 async function deleteCeramicStyle(req: Request<{ name: string }>, res: Response, next: NextFunction): Promise<void> {
 	const name = req.params.name;
 	try {
-		const style = await CeramicStyleModel.findOneAndDelete({ name }).orFail().select('name');
+		const currentStyle = await CeramicStyleModel.findOne({ name }).orFail();
+		if (await Exhibit.exists({ style: currentStyle._id })) {
+			next(new ConflictError(ERROR_MESSAGES.CERAMIC_STYLE.HAS_EXHIBITS));
+			return;
+		}
+		const style = await CeramicStyleModel.findOneAndDelete({ _id: currentStyle._id }).orFail().select('name');
 		res.send(style);
 	}
 	catch (error) {

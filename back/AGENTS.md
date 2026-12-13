@@ -57,6 +57,8 @@ async function updateThing(req: Request, res: Response, next: NextFunction) {
 
 ## Статика и URL
 
+Связи лота проверяются в `resolveExhibitRelations` до POST/PATCH: строки `category.name`, `style.name`, `potter.id` должны разрешаться в существующие документы, иначе 400 без записи. В схеме три ObjectId обязательны и без дефолтов. Перед удалением стиля и гончара проверяется `Exhibit.exists` по ObjectId без фильтра активности: используемая запись → 409. В старых лотах при чтении связи могут отсутствовать: административный список нормализует их в `null`, публичная карточка так же обрабатывает стиль и гончара. Это не миграция данных, связь другой записью не подменяется.
+
 - На диске: `STATIC_DIR = path.resolve(__dirname, '../../../static')`. Из `src/variables/` и из `dist/variables/` это корень репозитория, `/static`. В Docker `./static` монтируется в `/static`.
 - В ответах: `PATHS.STATIC_URL` — в production `/${STATIC_URL}` (то есть `/static`), в dev `${BASE_URL}:${PORT}/${STATIC_URL}`.
 - Контроллер сам собирает полный URL из имени файла. Шаблоны путей по сущностям — в `.agents/specs/data-model.md`.

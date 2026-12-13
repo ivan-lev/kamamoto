@@ -67,10 +67,10 @@ export default function ExhibitView() {
 						<PageTop title={ name } />
 						<Slider slides={ images } />
 						<ExhibitDescription data={ description || DESCRIPTION_DUMMY } />
-						<ExhibitPotterInfo potter={ potter } />
+						{ potter && <ExhibitPotterInfo potter={ potter } /> }
 						<ExhibitDescription data={ additionalDescription } title="Дополнительная информация" />
 						<Slider slides={ additionalImages || [] } />
-						<ExhibitCeramicStyle data={ style } />
+						{ style && <ExhibitCeramicStyle data={ style } /> }
 						<ExhibitSummary exhibit={ exhibit } />
 					</>
 				) }
