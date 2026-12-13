@@ -43,7 +43,7 @@ const userSchema = new Schema(
 				return user;
 			},
 		},
-		versionKey: 'false',
+		versionKey: false,
 	},
 );
 
